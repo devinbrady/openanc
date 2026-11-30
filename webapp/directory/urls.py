@@ -43,4 +43,5 @@ urlpatterns = [
     path('llms.txt', views.llms_txt, name='llms_txt'),
     path('robots.txt', views.robots_txt, name='robots_txt'),
     path('favicon.ico', views.favicon_ico, name='favicon_ico'),
+    path('healthz', views.healthz, name='healthz'),
 ]
