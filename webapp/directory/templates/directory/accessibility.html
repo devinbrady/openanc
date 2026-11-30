@@ -1,0 +1,44 @@
+{% extends 'directory/base.html' %}
+{% block title %}Accessibility | OpenANC{% endblock %}
+{% block og_title %}Accessibility at OpenANC{% endblock %}
+
+{% block content %}
+<h1>Accessibility</h1>
+
+<p>OpenANC is meant for every DC voter and resident. We want the site to work for people who use screen readers, keyboard navigation, magnification, voice control, or other assistive technology.</p>
+
+<h2>Our standard</h2>
+
+<p>OpenANC aims to conform to the <a href="https://www.w3.org/TR/WCAG22/">Web Content Accessibility Guidelines (WCAG) 2.2 Level AA</a>. That standard includes WCAG 2.1 Level AA, which is the standard the U.S. Department of Justice uses for state and local government websites under the Americans with Disabilities Act.</p>
+
+<p>OpenANC is a non-official, volunteer-run project, so this is a goal we hold ourselves to rather than a legal requirement. We believe the site substantially meets it, apart from the limitations listed below.</p>
+
+<h2>What we've done</h2>
+
+<ul>
+    <li>Every page has a "Skip to main content" link, a clear heading structure, and labeled navigation.</li>
+    <li>All menus and controls work with a keyboard and tell screen readers whether they're open or closed.</li>
+    <li>Data tables have column and row headers that screen readers announce.</li>
+    <li>Information shown by bold or color, such as which candidate is leading, is also given in text.</li>
+    <li>Form fields have labels, and error messages are shown next to the field and linked to it.</li>
+    <li>Links are underlined, and keyboard focus is always visible.</li>
+</ul>
+
+<h2>Known limitations</h2>
+
+<ul>
+    <li><strong>Maps.</strong> The maps on the home page, the <a href="{% url 'directory:contested' %}">districts by candidates</a> page, and district, ANC, and ward pages are visual. Clicking a district on a map needs a mouse or touch screen. Everything on the maps is also available as text: use the address search on the home page, the <a href="{% url 'directory:district_list' %}">list of districts</a>, or the <a href="{% url 'directory:counts' %}">counts page</a>.</li>
+    <li><strong>Third-party map controls.</strong> The map, address search, and zoom buttons come from Mapbox, so we can't fully control how they work with assistive technology.</li>
+    <li><strong>Linked documents.</strong> Some links go to other sites, such as the DC Board of Elections and the Office of Advisory Neighborhood Commissions, and to PDFs they publish. We don't control how accessible those are.</li>
+</ul>
+
+<h2>How we test</h2>
+
+<p>Every change to the site runs through automated tests that check page structure, labels, and headings. We also check pages by hand with a keyboard and at phone and desktop screen sizes.</p>
+
+<h2>Report a problem</h2>
+
+<p>If something on OpenANC doesn't work for you, or you need information in a different format, please tell us through the <a href="{% url 'directory:suggest_edit' %}">suggest an edit form</a>. Describe the page and what went wrong, and leave an email address if you'd like a reply. We read every message and aim to respond within a week.</p>
+
+<p class="muted">Last reviewed November 30, 2026.</p>
+{% endblock %}

@@ -821,6 +821,10 @@ class AboutView(TemplateView):
     template_name = 'directory/about.html'
 
 
+class AccessibilityView(TemplateView):
+    template_name = 'directory/accessibility.html'
+
+
 class UpdatesView(ListView):
     model = SiteUpdate
     template_name = 'directory/updates.html'

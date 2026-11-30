@@ -59,6 +59,7 @@ if (localStorage.getItem('sidebar-collapsed') === '1') {
         </ul>
         <div class="sidebar-social">
             <a href="https://bsky.app/profile/openanc.org">@OpenANC on Bluesky</a>
+            {% url 'directory:accessibility' as nav_url %}<a href="{{ nav_url }}"{% if request.path == nav_url %} aria-current="page"{% endif %}>Accessibility</a>
         </div>
     </nav>
     <main id="main-content" class="content" tabindex="-1">

@@ -221,3 +221,21 @@ class LinkStyleTests(PageRenderingTestCase):
         rule = re.search(r'(?m)^a \{([^}]*)\}', css).group(1)
         self.assertIn('text-decoration: underline', rule)
         self.assertNotIn('text-decoration: none', rule)
+
+
+class AccessibilityStatementTests(PageRenderingTestCase):
+    def test_statement_page_covers_standard_limits_and_feedback(self):
+        response = self.client.get(reverse('directory:accessibility'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '<h1>Accessibility</h1>')
+        self.assertContains(response, '(WCAG) 2.2 Level AA')
+        self.assertContains(response, '<h2>Known limitations</h2>')
+        self.assertContains(response, f'<a href="{reverse("directory:suggest_edit")}">')
+        self.assertContains(response, 'Last reviewed')
+
+    def test_statement_is_linked_from_the_sidebar_and_about_page(self):
+        url = reverse('directory:accessibility')
+        for page in (reverse('directory:home'), reverse('directory:about')):
+            with self.subTest(page=page):
+                self.assertContains(self.client.get(page), f'<a href="{url}"')
+        self.assertContains(self.client.get(url), f'<a href="{url}" aria-current="page">')
