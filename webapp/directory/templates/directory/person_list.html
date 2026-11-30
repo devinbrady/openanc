@@ -6,12 +6,14 @@
 {% block content %}
 <h1>List of People</h1>
 <p class="muted">Everyone who has served as a commissioner or run as a candidate.</p>
-<input type="search" id="person-filter" placeholder="Filter by name&hellip;" style="width: 100%; max-width: 320px; padding: 0.5rem; margin-bottom: 1rem; border: 1px solid var(--border-color); border-radius: 4px; font: inherit;">
+<label for="person-filter" class="visually-hidden">Filter people by name</label>
+<input type="search" id="person-filter" aria-controls="person-list" placeholder="Filter by name&hellip;" style="width: 100%; max-width: 320px; padding: 0.5rem; margin-bottom: 1rem; border: 1px solid var(--border-color); border-radius: 4px; font: inherit;">
 <ul class="card-list" id="person-list">
     {% for person in people %}
     <li data-name="{{ person|person_search_key }}"><a href="{{ person.get_absolute_url }}">{{ person.full_name }}</a></li>
     {% endfor %}
 </ul>
+<p id="person-filter-status" class="visually-hidden" aria-live="polite"></p>
 {% endblock %}
 
 {% block extra_body %}
@@ -23,11 +25,21 @@
 function stripDiacritics(text) {
     return text.normalize('NFD').replace(/[̀-ͯ]/g, '');
 }
+var filterStatus = document.getElementById('person-filter-status');
+var statusTimer;
 document.getElementById('person-filter').addEventListener('input', function (e) {
     var query = stripDiacritics(e.target.value.trim().toLowerCase());
+    var shown = 0;
     document.querySelectorAll('#person-list li').forEach(function (li) {
-        li.style.display = li.dataset.name.indexOf(query) !== -1 ? '' : 'none';
+        var match = li.dataset.name.indexOf(query) !== -1;
+        li.style.display = match ? '' : 'none';
+        if (match) shown += 1;
     });
+    // Announce the count once typing pauses, not on every keystroke.
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(function () {
+        filterStatus.textContent = query ? (shown === 1 ? '1 person shown' : shown + ' people shown') : '';
+    }, 500);
 });
 </script>
 {% endblock %}

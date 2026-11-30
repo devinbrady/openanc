@@ -4,26 +4,21 @@
 {% block og_title %}SMD {{ district.designator }}{% endblock %}
 
 {% block content %}
-<p class="breadcrumbs">
+<nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="{{ district.ward.get_absolute_url }}">{{ district.ward.name }}</a>
-    &rsaquo;
+    <span aria-hidden="true">&rsaquo;</span>
     <a href="{{ district.anc.get_absolute_url }}">ANC {{ district.anc.designator }}</a>
-    &rsaquo;
-    SMD {{ district.designator }}
-</p>
+    <span aria-hidden="true">&rsaquo;</span>
+    <span aria-current="page">SMD {{ district.designator }}</span>
+</nav>
 <h1>Single Member District {{ district.designator }}</h1>
 
-{% if boundary_geometry %}
-<div id="map" class="boundary-map"></div>
-{{ boundary_geometry|json_script:"boundary-geometry" }}
-{{ district_designators|json_script:"district-designators" }}
-{{ anc_designators|json_script:"anc-designators" }}
-{% endif %}
+{% with map_label="Map of SMD "|add:district.designator %}{% include 'directory/_boundary_map.html' %}{% endwith %}
 
 <h2>Commissioner</h2>
 {% if commissioner_history %}
 <table>
-    <tr><th>Name</th><th>Term</th><th>Status</th></tr>
+    <tr><th scope="col">Name</th><th scope="col">Term</th><th scope="col">Status</th></tr>
     {% for row in commissioner_history %}
     <tr class="{{ row.css_class }}">
         <td><a href="{{ row.person.get_absolute_url }}">{{ row.person.full_name }}</a></td>
@@ -67,7 +62,7 @@
 <p class="muted">Unofficial results{% if election.results_as_of %} as of {{ election.results_as_of|date:"F j, Y" }}{% endif %}. DCBOE is still counting ballots, so these totals will change until the results are certified.</p>
 {% endif %}
 <table>
-    <tr><th>Candidate</th><th>{% if election.uses_ranked_choice %}First-choice votes{% else %}Votes{% endif %}</th><th>Share</th><th>Result</th></tr>
+    <tr><th scope="col">Candidate</th><th scope="col">{% if election.uses_ranked_choice %}First-choice votes{% else %}Votes{% endif %}</th><th scope="col">Share</th><th scope="col">Result</th></tr>
     {% for result in entry.results %}
     <tr>
         <td>
@@ -83,7 +78,7 @@
         <td>{{ result.outcome_label }}</td>
     </tr>
     {% endfor %}
-    <tr><th>Total</th><th>{{ entry.total_votes }}</th><th></th><th></th></tr>
+    <tr><th scope="row">Total</th><td><strong>{{ entry.total_votes }}</strong></td><td></td><td></td></tr>
 </table>
 {% if entry.no_winner %}
 <p class="muted">No one won this election. The candidate with the most votes had withdrawn, so the seat was left vacant.</p>
@@ -97,17 +92,17 @@
 <p class="muted">From DCBOE's {{ rcv.contest.release_name }}. After each round, the candidate in last place is eliminated, and each of their ballots moves to the next candidate it ranks. Ballots with no candidates left ranked become inactive. Round 1 can be a few votes higher than the first-choice totals above, because a ballot with an unusable first choice (two candidates marked in one column, say) still counts for its next valid choice. <a href="{{ rcv.contest.rcvis_url }}">See this tabulation on RCVis</a>.</p>
 <div class="table-scroll">
 <table class="rcv-rounds">
-    <tr><th>Candidate</th>{% for n in rcv.round_numbers %}<th>Round {{ n }}</th>{% endfor %}<th>Result</th></tr>
+    <tr><th scope="col">Candidate</th>{% for n in rcv.round_numbers %}<th scope="col">Round {{ n }}</th>{% endfor %}<th scope="col">Result</th></tr>
     {% for row in rcv.rows %}
     <tr>
         <td>{% if row.candidate %}<a href="{{ row.candidate.person.get_absolute_url }}">{{ row.candidate.person.full_name }}</a>{% else %}{{ row.name }}{% endif %}</td>
-        {% for votes in row.votes %}<td>{% if votes is None %}—{% else %}{{ votes }}{% endif %}</td>
+        {% for votes in row.votes %}<td>{% if votes is None %}<span aria-hidden="true">—</span><span class="visually-hidden">none</span>{% else %}{{ votes }}{% endif %}</td>
         {% endfor %}<td>{{ row.label }}</td>
     </tr>
     {% endfor %}
     <tr>
         <td>Inactive ballots</td>
-        {% for votes in rcv.inactive %}<td>{% if votes is None %}—{% else %}{{ votes }}{% endif %}</td>
+        {% for votes in rcv.inactive %}<td>{% if votes is None %}<span aria-hidden="true">—</span><span class="visually-hidden">none</span>{% else %}{{ votes }}{% endif %}</td>
         {% endfor %}<td></td>
     </tr>
 </table>
@@ -151,7 +146,7 @@
 {% if district.notes %}<p>{{ district.notes }}</p>{% endif %}
 {% endif %}
 
-<p><a href="{% url 'directory:suggest_edit' %}?district={{ district.id }}">Suggest an edit for this district &rarr;</a></p>
+<p><a href="{% url 'directory:suggest_edit' %}?district={{ district.id }}">Suggest an edit for this district <span aria-hidden="true">&rarr;</span></a></p>
 
 {% if last_edited %}
 <p class="muted">Last edited {{ last_edited|date:"F j, Y" }}</p>

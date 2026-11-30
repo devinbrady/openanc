@@ -9,14 +9,18 @@
 {% endblock %}
 
 {% block content %}
-<div id="map"></div>
+<h1 class="visually-hidden">Map of districts by number of candidates</h1>
+<p class="visually-hidden">This page is an interactive map. The same counts are on the <a href="{% url 'directory:counts' %}">counts page</a>, and each district's candidates are in the <a href="{% url 'directory:district_list' %}">list of districts</a>.</p>
+<div id="map" role="region" aria-label="Map of districts by number of candidates"></div>
 <div class="map-info-panel">
-    <p><strong>Filter districts by:</strong></p>
-    <label><input type="radio" name="contested-toggle" value="no_candidates" checked> Zero candidates</label><br>
-    <label><input type="radio" name="contested-toggle" value="one_candidate"> One candidate</label><br>
-    <label><input type="radio" name="contested-toggle" value="two_plus_candidates"> Two or more candidates</label>
+    <fieldset class="map-filter">
+        <legend>Filter districts by:</legend>
+        <label><input type="radio" name="contested-toggle" value="no_candidates" checked> Zero candidates</label><br>
+        <label><input type="radio" name="contested-toggle" value="one_candidate"> One candidate</label><br>
+        <label><input type="radio" name="contested-toggle" value="two_plus_candidates"> Two or more candidates</label>
+    </fieldset>
     <hr>
-    <div id="map-info-panel-body"><p>Click on the map to see district information.</p></div>
+    <div id="map-info-panel-body" aria-live="polite"><p>Click on the map to see district information.</p></div>
 </div>
 {% endblock %}
 

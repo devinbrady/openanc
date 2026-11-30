@@ -30,51 +30,80 @@ if (localStorage.getItem('sidebar-collapsed') === '1') {
     document.body.classList.add('sidebar-collapsed');
 }
 </script>
-<input type="checkbox" id="sidebar-toggle" class="sidebar-toggle-checkbox" autocomplete="off">
+<a href="#main-content" class="skip-link">Skip to main content</a>
 <div class="topbar">
-    <label for="sidebar-toggle" class="menu-button" aria-label="Open menu">
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-    </label>
+    <button type="button" class="menu-button" id="menu-button" aria-controls="site-nav" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span class="visually-hidden">Menu</span>
+    </button>
     <a href="{% url 'directory:home' %}" class="site-title">OpenANC</a>
 </div>
-<label for="sidebar-toggle" class="sidebar-backdrop" aria-hidden="true"></label>
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 <button type="button" class="sidebar-expand-btn" id="sidebar-expand-btn" aria-label="Show sidebar" title="Show sidebar">&raquo;</button>
 <div class="layout">
-    <nav class="sidebar">
+    <nav class="sidebar" id="site-nav" aria-label="Site">
         <div class="sidebar-header">
             <a href="{% url 'directory:home' %}" class="sidebar-logo">OpenANC</a>
             <button type="button" class="sidebar-collapse-btn" id="sidebar-collapse-btn" aria-label="Hide sidebar" title="Hide sidebar">&laquo;</button>
-            <label for="sidebar-toggle" class="sidebar-close-btn" aria-label="Close menu">&times;</label>
+            <button type="button" class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close menu">&times;</button>
         </div>
         <ul>
-            <li><a href="{% url 'directory:home' %}">Find your ANC district</a></li>
-            <li><a href="{% url 'directory:contested' %}">Map of districts by candidates</a></li>
-            <li><a href="{% url 'directory:district_list' %}">List of districts</a></li>
-            <li><a href="{% url 'directory:person_list' %}">List of people</a></li>
-            <li><a href="{% url 'directory:counts' %}">Counts</a></li>
-            <li><a href="{% url 'directory:about' %}">About OpenANC</a></li>
-            <li><a href="{% url 'directory:updates' %}">Updates</a></li>
-            <li><a href="{% url 'directory:suggest_edit' %}">Suggest an edit</a></li>
+            {% url 'directory:home' as nav_url %}<li><a href="{{ nav_url }}"{% if request.path == nav_url %} aria-current="page"{% endif %}>Find your ANC district</a></li>
+            {% url 'directory:contested' as nav_url %}<li><a href="{{ nav_url }}"{% if request.path == nav_url %} aria-current="page"{% endif %}>Map of districts by candidates</a></li>
+            {% url 'directory:district_list' as nav_url %}<li><a href="{{ nav_url }}"{% if request.path == nav_url %} aria-current="page"{% endif %}>List of districts</a></li>
+            {% url 'directory:person_list' as nav_url %}<li><a href="{{ nav_url }}"{% if request.path == nav_url %} aria-current="page"{% endif %}>List of people</a></li>
+            {% url 'directory:counts' as nav_url %}<li><a href="{{ nav_url }}"{% if request.path == nav_url %} aria-current="page"{% endif %}>Counts</a></li>
+            {% url 'directory:about' as nav_url %}<li><a href="{{ nav_url }}"{% if request.path == nav_url %} aria-current="page"{% endif %}>About OpenANC</a></li>
+            {% url 'directory:updates' as nav_url %}<li><a href="{{ nav_url }}"{% if request.path == nav_url %} aria-current="page"{% endif %}>Updates</a></li>
+            {% url 'directory:suggest_edit' as nav_url %}<li><a href="{{ nav_url }}"{% if request.path == nav_url %} aria-current="page"{% endif %}>Suggest an edit</a></li>
         </ul>
         <div class="sidebar-social">
             <a href="https://bsky.app/profile/openanc.org">@OpenANC on Bluesky</a>
         </div>
     </nav>
-    <main class="content">
+    <main id="main-content" class="content" tabindex="-1">
         <div class="content-inner">
         {% block content %}{% endblock %}
         </div>
     </main>
 </div>
 <script>
-document.getElementById('sidebar-collapse-btn').addEventListener('click', function () {
-    document.body.classList.add('sidebar-collapsed');
-    localStorage.setItem('sidebar-collapsed', '1');
-});
-document.getElementById('sidebar-expand-btn').addEventListener('click', function () {
-    document.body.classList.remove('sidebar-collapsed');
-    localStorage.setItem('sidebar-collapsed', '0');
-});
+(function () {
+    var body = document.body;
+    var menuButton = document.getElementById('menu-button');
+    var expandButton = document.getElementById('sidebar-expand-btn');
+    var collapseButton = document.getElementById('sidebar-collapse-btn');
+
+    // Mobile: the sidebar slides in over the page. aria-expanded tells screen readers whether
+    // it's open; focus moves into it on open and back to the menu button on close.
+    function setMenuOpen(open) {
+        body.classList.toggle('sidebar-open', open);
+        menuButton.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+            document.querySelector('#site-nav a').focus();
+        } else {
+            menuButton.focus();
+        }
+    }
+    menuButton.addEventListener('click', function () { setMenuOpen(!body.classList.contains('sidebar-open')); });
+    document.getElementById('sidebar-close-btn').addEventListener('click', function () { setMenuOpen(false); });
+    document.getElementById('sidebar-backdrop').addEventListener('click', function () { setMenuOpen(false); });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && body.classList.contains('sidebar-open')) setMenuOpen(false);
+    });
+
+    // Desktop: collapse/expand, remembered across pages.
+    collapseButton.addEventListener('click', function () {
+        body.classList.add('sidebar-collapsed');
+        localStorage.setItem('sidebar-collapsed', '1');
+        expandButton.focus();
+    });
+    expandButton.addEventListener('click', function () {
+        body.classList.remove('sidebar-collapsed');
+        localStorage.setItem('sidebar-collapsed', '0');
+        collapseButton.focus();
+    });
+})();
 </script>
 {% block extra_body %}{% endblock %}
 </body>

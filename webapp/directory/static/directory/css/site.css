@@ -34,15 +34,53 @@ body {
     line-height: 1.45;
 }
 
-a { color: var(--link-color); text-decoration: none; }
-a:hover { text-decoration: underline; }
+/* Underlined so links don't rely on color alone to stand out from body text (WCAG 1.4.1).
+   Navigation-style links (sidebar, tabs, site title) opt out below, where their position
+   already makes them recognizable as links. */
+a {
+    color: var(--link-color);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    text-decoration-thickness: 1px;
+}
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible { outline: 2px solid var(--link-color); outline-offset: 2px; }
+
+/* Hidden on screen, still read by screen readers. */
+.visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.skip-link {
+    position: absolute;
+    left: 0.5rem;
+    top: -10rem;
+    z-index: 100;
+    background: var(--bg-color);
+    color: var(--link-color);
+    padding: 0.5rem 0.9rem;
+    border: 2px solid var(--link-color);
+    border-radius: 4px;
+    font-weight: 600;
+}
+.skip-link:focus { top: 0.5rem; }
+
+/* <main> takes focus from the skip link; it isn't interactive, so no focus ring. */
+main:focus { outline: none; }
 
 h1, h2, h3 { line-height: 1.25; }
 h1 { font-size: 1.5rem; }
 h2 { font-size: 1.2rem; margin-top: 2rem; }
 h3 { font-size: 1.05rem; }
-
-.sidebar-toggle-checkbox { display: none; }
 
 .layout {
     display: flex;
@@ -76,7 +114,12 @@ h3 { font-size: 1.05rem; }
     font-size: 1.3rem;
     font-weight: 700;
     color: var(--text-color);
+    text-decoration: none;
 }
+
+.sidebar a, .topbar a, .view-tab { text-decoration: none; }
+.sidebar a:hover, .topbar a:hover { text-decoration: underline; }
+.sidebar a[aria-current="page"] { font-weight: 600; color: var(--text-color); }
 
 .sidebar-collapse-btn,
 .sidebar-expand-btn {
@@ -88,6 +131,8 @@ h3 { font-size: 1.05rem; }
     font-size: 1rem;
     line-height: 1.2;
     padding: 0.15rem 0.5rem;
+    min-width: 32px;
+    min-height: 32px;
 }
 
 .sidebar-collapse-btn:hover,
@@ -108,6 +153,10 @@ body.sidebar-collapsed .sidebar-expand-btn { display: block; }
 
 .sidebar-close-btn {
     display: none;
+    background: none;
+    border: none;
+    min-width: 32px;
+    min-height: 32px;
     cursor: pointer;
     font-size: 1.5rem;
     line-height: 1;
@@ -154,6 +203,9 @@ body.sidebar-collapsed .sidebar-expand-btn { display: block; }
 .menu-button {
     display: flex;
     align-items: center;
+    background: none;
+    border: none;
+    min-height: 36px;
     cursor: pointer;
     padding: 0.25rem 0.5rem;
     color: var(--text-color);
@@ -211,7 +263,10 @@ body.sidebar-collapsed .sidebar-expand-btn { display: block; }
 
 .map-info-panel.hidden { display: none; }
 
-.map-info-panel h3 { margin-top: 0; }
+.map-info-panel h2 { margin-top: 0; font-size: 1.05rem; }
+
+.map-filter { border: none; margin: 0; padding: 0; }
+.map-filter legend { font-weight: 700; padding: 0; margin-bottom: 0.5rem; }
 
 .map-info-close {
     position: absolute;
@@ -224,6 +279,8 @@ body.sidebar-collapsed .sidebar-expand-btn { display: block; }
     line-height: 1;
     cursor: pointer;
     padding: 0.2rem 0.4rem;
+    min-width: 32px;
+    min-height: 32px;
 }
 
 .map-info-close:hover { color: var(--text-color); }
@@ -274,6 +331,7 @@ tr.term-future { background: var(--future-bg); }
 
 .breadcrumbs {
     font-size: 0.95rem;
+    margin-top: 1rem;
     margin-bottom: 0.75rem;
     color: var(--muted-color);
 }
@@ -329,6 +387,8 @@ tr.term-future { background: var(--future-bg); }
 
 .form-field { margin-bottom: 1rem; }
 .form-field label { display: block; font-weight: 600; margin-bottom: 0.3rem; }
+.form-error { color: #b00020; font-weight: 600; }
+.form-error ul { margin: 0.3rem 0 0; padding-left: 1.2rem; }
 
 .form-field input[type="text"],
 .form-field input[type="email"],
@@ -367,6 +427,8 @@ button[type="submit"]:hover { opacity: 0.9; }
         padding: 0;
         border-right: none;
         overflow: hidden;
+        /* Off screen, so also out of the tab order and the accessibility tree. */
+        visibility: hidden;
     }
 }
 
@@ -383,13 +445,18 @@ button[type="submit"]:hover { opacity: 0.9; }
         left: 0;
         top: 0;
         transform: translateX(-100%);
-        transition: transform 0.18s ease;
+        /* visibility keeps the closed menu's links out of the tab order and away from screen
+           readers; it flips at the end of the slide-out (and at the start of the slide-in). */
+        visibility: hidden;
+        transition: transform 0.18s ease, visibility 0s linear 0.18s;
         z-index: 30;
         box-shadow: 2px 0 10px rgba(0, 0, 0, 0.15);
     }
 
-    .sidebar-toggle-checkbox:checked ~ .layout .sidebar {
+    body.sidebar-open .sidebar {
         transform: translateX(0);
+        visibility: visible;
+        transition: transform 0.18s ease, visibility 0s;
     }
 
     .sidebar-backdrop {
@@ -403,7 +470,7 @@ button[type="submit"]:hover { opacity: 0.9; }
         transition: opacity 0.18s ease;
     }
 
-    .sidebar-toggle-checkbox:checked ~ .sidebar-backdrop {
+    body.sidebar-open .sidebar-backdrop {
         opacity: 1;
         pointer-events: auto;
     }

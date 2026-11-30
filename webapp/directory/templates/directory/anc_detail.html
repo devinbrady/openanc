@@ -4,7 +4,7 @@
 {% block og_title %}ANC {{ anc.designator }}{% endblock %}
 
 {% block content %}
-<p class="breadcrumbs"><a href="{% url 'directory:district_list' %}">List of districts</a> &rsaquo; ANC {{ anc.designator }}</p>
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'directory:district_list' %}">List of districts</a> <span aria-hidden="true">&rsaquo;</span> <span aria-current="page">ANC {{ anc.designator }}</span></nav>
 <h1>ANC {{ anc.designator }}</h1>
 {% include 'directory/_vote_leaders_note.html' %}
 
@@ -13,12 +13,7 @@
     {% for link in links %}<li><a href="{{ link.url }}">{{ link.display_name }}</a></li>{% endfor %}
 </ul>
 
-{% if boundary_geometry %}
-<div id="map" class="boundary-map"></div>
-{{ boundary_geometry|json_script:"boundary-geometry" }}
-{{ district_designators|json_script:"district-designators" }}
-{{ anc_designators|json_script:"anc-designators" }}
-{% endif %}
+{% with map_label="Map of ANC "|add:anc.designator %}{% include 'directory/_boundary_map.html' %}{% endwith %}
 
 <h2>Districts</h2>
 {% include 'directory/_district_table.html' %}

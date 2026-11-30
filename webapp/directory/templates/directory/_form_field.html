@@ -1,0 +1,6 @@
+<div class="form-field">
+    {{ field.label_tag }}
+    {{ field }}
+    {% if field.help_text %}<p class="muted" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>{% endif %}
+    {% if field.errors %}<div class="form-error" id="{{ field.auto_id }}_error">{{ field.errors }}</div>{% endif %}
+</div>
