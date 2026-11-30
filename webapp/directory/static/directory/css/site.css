@@ -34,16 +34,22 @@ body {
     line-height: 1.45;
 }
 
-/* Underlined so links don't rely on color alone to stand out from body text (WCAG 1.4.1).
-   Navigation-style links (sidebar, tabs, site title) opt out below, where their position
-   already makes them recognizable as links. */
-a {
-    color: var(--link-color);
+a { color: var(--link-color); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* WCAG 1.4.1: a link inside a sentence must stand out from the text around it by more than
+   color, so those are underlined. Links whose position already marks them as links -- nav,
+   breadcrumbs, tables, and link lists (.link-list, .card-list) -- rely on that context. */
+.content p a,
+.content ul:not(.link-list):not(.card-list) > li a,
+.content ol > li a {
     text-decoration: underline;
     text-underline-offset: 0.15em;
     text-decoration-thickness: 1px;
 }
-a:hover { text-decoration-thickness: 2px; }
+.content p a:hover,
+.content ul:not(.link-list):not(.card-list) > li a:hover,
+.content ol > li a:hover { text-decoration-thickness: 2px; }
 
 :focus-visible { outline: 2px solid var(--link-color); outline-offset: 2px; }
 
@@ -117,8 +123,6 @@ h3 { font-size: 1.05rem; }
     text-decoration: none;
 }
 
-.sidebar a, .topbar a, .view-tab { text-decoration: none; }
-.sidebar a:hover, .topbar a:hover { text-decoration: underline; }
 .sidebar a[aria-current="page"] { font-weight: 600; color: var(--text-color); }
 
 .sidebar-collapse-btn,

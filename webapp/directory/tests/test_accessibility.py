@@ -216,11 +216,27 @@ class SuggestionFormTests(AccessibilityTestCase):
 
 
 class LinkStyleTests(PageRenderingTestCase):
-    def test_links_are_underlined_so_they_do_not_rely_on_color(self):
-        css = open(finders.find('directory/css/site.css')).read()
-        rule = re.search(r'(?m)^a \{([^}]*)\}', css).group(1)
-        self.assertIn('text-decoration: underline', rule)
-        self.assertNotIn('text-decoration: none', rule)
+    """WCAG 1.4.1: links inside sentences need a non-color cue. Links whose position already
+    marks them as links (nav, tables, link lists) may rely on context instead."""
+
+    def setUp(self):
+        self.css = open(finders.find('directory/css/site.css')).read()
+
+    def rule(self, selector_pattern):
+        match = re.search(rf'(?m)^({selector_pattern})\s*\{{([^}}]*)\}}', self.css)
+        self.assertIsNotNone(match, selector_pattern)
+        return match.group(1), match.group(2)
+
+    def test_links_are_not_underlined_by_default(self):
+        _, body = self.rule(r'a ')
+        self.assertIn('text-decoration: none', body)
+
+    def test_links_in_paragraphs_and_list_items_are_underlined_except_link_lists(self):
+        selector, body = self.rule(r'\.content p a,[^{]*')
+        self.assertIn('text-decoration: underline', body)
+        self.assertIn('li a', selector)
+        self.assertIn(':not(.link-list)', selector)
+        self.assertIn(':not(.card-list)', selector)
 
 
 class AccessibilityStatementTests(PageRenderingTestCase):
