@@ -216,7 +216,7 @@ class ResultsDisplayTests(PageRenderingTestCase):
         self.assertContains(response, '<td>300</td>', html=True)
         district_page = self.client.get(reverse('directory:district_detail', kwargs={
             'year': self.district.redistricting_year, 'designator': self.district.designator}))
-        self.assertContains(district_page, '<th>Votes</th>', html=True)
+        self.assertContains(district_page, '<th scope="col">Votes</th>', html=True)
 
 
 class PersonPageResultTests(PageRenderingTestCase):

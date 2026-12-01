@@ -1,0 +1,6 @@
+{% if boundary_geometry %}
+<div id="map" class="boundary-map" role="region" aria-label="{{ map_label }}"></div>
+{{ boundary_geometry|json_script:"boundary-geometry" }}
+{{ district_designators|json_script:"district-designators" }}
+{{ anc_designators|json_script:"anc-designators" }}
+{% endif %}

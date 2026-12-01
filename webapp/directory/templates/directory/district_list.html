@@ -5,11 +5,11 @@
 {% block content %}
 <h1>List of Districts</h1>
 
-<div class="view-tabs">
-    <a href="{% url 'directory:district_list' %}" class="view-tab{% if view == 'current' %} active{% endif %}">Current Commissioners</a>
-    <span class="view-tab-separator">&middot;</span>
-    <a href="{% url 'directory:district_list' %}?view=by_ward" class="view-tab{% if view == 'by_ward' %} active{% endif %}">By Ward</a>
-</div>
+<nav class="view-tabs" aria-label="District list views">
+    <a href="{% url 'directory:district_list' %}" class="view-tab{% if view == 'current' %} active{% endif %}"{% if view == 'current' %} aria-current="page"{% endif %}>Current Commissioners</a>
+    <span class="view-tab-separator" aria-hidden="true">&middot;</span>
+    <a href="{% url 'directory:district_list' %}?view=by_ward" class="view-tab{% if view == 'by_ward' %} active{% endif %}"{% if view == 'by_ward' %} aria-current="page"{% endif %}>By Ward</a>
+</nav>
 
 {% if view == 'by_ward' %}
 <p class="muted">{{ redistricting_year }} redistricting cycle, grouped by ward.</p>

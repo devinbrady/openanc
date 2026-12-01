@@ -11,14 +11,16 @@
 {% endblock %}
 
 {% block content %}
+<h1 class="visually-hidden">Find your ANC district</h1>
+<p class="visually-hidden">This page is an interactive map. Search for an address to see its district, or browse the <a href="{% url 'directory:district_list' %}">list of districts</a>.</p>
 <noscript>
     <p>The map needs JavaScript. Without it, use the <a href="{% url 'directory:district_list' %}">list of districts</a>.
     Automated assistants can look up a district by latitude and longitude; see <a href="{% url 'directory:llms_txt' %}">/llms.txt</a>.</p>
 </noscript>
-<div id="map"></div>
+<div id="map" role="region" aria-label="Map of ANC districts"></div>
 <div class="map-info-panel" id="map-info-panel">
-    <button type="button" class="map-info-close" id="map-info-close" aria-label="Close">&times;</button>
-    <div id="map-info-panel-body">
+    <button type="button" class="map-info-close" id="map-info-close" aria-label="Close district information">&times;</button>
+    <div id="map-info-panel-body" aria-live="polite">
         <p>Click on the map, or search for an address above, to see district information.</p>
     </div>
 </div>

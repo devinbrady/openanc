@@ -46,13 +46,13 @@ class PageSmokeTests(PageRenderingTestCase):
     def test_district_list_defaults_to_current_commissioners_view(self):
         response = self.client.get(reverse('directory:district_list'))
         content = response.content.decode()
-        self.assertIn('view-tab active">Current Commissioners', content)
+        self.assertIn('view-tab active" aria-current="page">Current Commissioners', content)
         self.assertContains(response, self.person.full_name)
 
     def test_district_list_by_ward_view(self):
         response = self.client.get(reverse('directory:district_list'), {'view': 'by_ward'})
         content = response.content.decode()
-        self.assertIn('view-tab active">By Ward', content)
+        self.assertIn('view-tab active" aria-current="page">By Ward', content)
         self.assertContains(response, self.ward.name)
 
     def test_district_list_current_commissioners_shows_vacant_seat(self):
@@ -78,7 +78,7 @@ class PageSmokeTests(PageRenderingTestCase):
 
         response = self.client.get(reverse('directory:district_list'))
 
-        self.assertContains(response, '<th>On the Ballot</th>')
+        self.assertContains(response, '<th scope="col">On the Ballot</th>')
         self.assertContains(response, 'A Candidate')
         self.assertContains(response, 'Ballot Person')
         self.assertNotContains(response, 'Withdrawn Person')
@@ -95,9 +95,9 @@ class PageSmokeTests(PageRenderingTestCase):
 
         response = self.client.get(reverse('directory:district_list'))
         content = response.content.decode()
-        self.assertEqual(content.count('<th>Write-In Candidate</th>'), 2)
-        self.assertEqual(content.count('<th>On the Ballot</th>'), 2)
-        self.assertLess(content.index('<th>On the Ballot</th>'), content.index('<th>Write-In Candidate</th>'))
+        self.assertEqual(content.count('<th scope="col">Write-In Candidate</th>'), 2)
+        self.assertEqual(content.count('<th scope="col">On the Ballot</th>'), 2)
+        self.assertLess(content.index('<th scope="col">On the Ballot</th>'), content.index('<th scope="col">Write-In Candidate</th>'))
 
         districts_by_designator = {
             d.designator: d for anc in response.context['ancs'] for d in anc.districts.all()
@@ -126,9 +126,9 @@ class PageSmokeTests(PageRenderingTestCase):
             with self.subTest(url=url):
                 response = self.client.get(url)
                 content = response.content.decode()
-                self.assertContains(response, '<th>On the Ballot</th>')
-                self.assertContains(response, '<th>Write-In Candidate</th>')
-                self.assertLess(content.index('<th>On the Ballot</th>'), content.index('<th>Write-In Candidate</th>'))
+                self.assertContains(response, '<th scope="col">On the Ballot</th>')
+                self.assertContains(response, '<th scope="col">Write-In Candidate</th>')
+                self.assertLess(content.index('<th scope="col">On the Ballot</th>'), content.index('<th scope="col">Write-In Candidate</th>'))
                 self.assertContains(response, 'A Candidate')
                 self.assertContains(response, 'Write In Person')
 
@@ -202,7 +202,7 @@ class PageSmokeTests(PageRenderingTestCase):
         for url in (self.ward.get_absolute_url(), self.anc.get_absolute_url()):
             with self.subTest(url=url):
                 response = self.client.get(url)
-                self.assertNotContains(response, '<th>On the Ballot</th>')
+                self.assertNotContains(response, '<th scope="col">On the Ballot</th>')
 
     def test_redistricting_cycle_is_in_the_overlap_section_not_at_the_top_of_the_page(self):
         ward_2012 = make_ward(year=2012)
@@ -367,7 +367,7 @@ class PageSmokeTests(PageRenderingTestCase):
         response = self.client.get(reverse('directory:counts'))
 
         self.assertEqual(response.context['status_totals'], {'active': 2, 'inactive': 1})
-        self.assertContains(response, '<th>Total</th>', html=False)
+        self.assertContains(response, '<th scope="row">Total</th>', html=False)
 
     def test_counts_vacancy_count_is_not_thrown_off_by_a_same_day_handoff(self):
         """Regression test: a same-day handoff (one term ending today, the next starting today)

@@ -3,7 +3,7 @@
 {% block og_title %}{{ person.full_name }}{% endblock %}
 
 {% block content %}
-<p class="breadcrumbs"><a href="{% url 'directory:person_list' %}">List of people</a> &rsaquo; {{ person.full_name }}</p>
+<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="{% url 'directory:person_list' %}">List of people</a> <span aria-hidden="true">&rsaquo;</span> <span aria-current="page">{{ person.full_name }}</span></nav>
 <h1>{{ person.full_name }}</h1>
 
 {% if links %}
@@ -15,7 +15,7 @@
 {% if commissioner_terms %}
 <h2>Districts Represented</h2>
 <table>
-    <tr><th>District</th><th>Term</th></tr>
+    <tr><th scope="col">District</th><th scope="col">Term</th></tr>
     {% for row in commissioner_terms %}
     <tr class="{{ row.css_class }}">
         <td><a href="{{ row.district.get_absolute_url }}">SMD {{ row.district.designator }}</a></td>
@@ -28,7 +28,7 @@
 {% if candidacies %}
 <h2>Candidacies</h2>
 <table>
-    <tr><th>Election</th><th>District</th><th>Status</th><th>Votes</th><th>Result</th></tr>
+    <tr><th scope="col">Election</th><th scope="col">District</th><th scope="col">Status</th><th scope="col">Votes</th><th scope="col">Result</th></tr>
     {% for candidacy in candidacies %}
     <tr>
         <td>{{ candidacy.election.year }}</td>
@@ -41,5 +41,5 @@
 </table>
 {% endif %}
 
-<p><a href="{% url 'directory:suggest_edit' %}?person={{ person.id }}">Suggest an edit about {{ person.full_name }} &rarr;</a></p>
+<p><a href="{% url 'directory:suggest_edit' %}?person={{ person.id }}">Suggest an edit about {{ person.full_name }} <span aria-hidden="true">&rarr;</span></a></p>
 {% endblock %}

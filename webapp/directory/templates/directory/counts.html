@@ -8,21 +8,21 @@
 <h2>Candidates by Status &mdash; {{ election_year }}</h2>
 {% if status_counts %}
 <table>
-    <tr><th>Status</th><th>Active</th><th>Inactive</th></tr>
+    <tr><th scope="col">Status</th><th scope="col">Active</th><th scope="col">Inactive</th></tr>
     {% for status in status_counts %}
     <tr>
         <td>{{ status.name }}</td>
         {% if status.count_as_candidate %}
-        <td>{{ status.candidate_count }}</td><td>&ndash;</td>
+        <td>{{ status.candidate_count }}</td><td><span aria-hidden="true">&ndash;</span><span class="visually-hidden">none</span></td>
         {% else %}
-        <td>&ndash;</td><td>{{ status.candidate_count }}</td>
+        <td><span aria-hidden="true">&ndash;</span><span class="visually-hidden">none</span></td><td>{{ status.candidate_count }}</td>
         {% endif %}
     </tr>
     {% endfor %}
     <tr>
-        <th>Total</th>
-        <th>{{ status_totals.active }}</th>
-        <th>{{ status_totals.inactive }}</th>
+        <th scope="row">Total</th>
+        <td><strong>{{ status_totals.active }}</strong></td>
+        <td><strong>{{ status_totals.inactive }}</strong></td>
     </tr>
 </table>
 {% else %}
@@ -31,9 +31,9 @@
 
 <h2>Races Contested</h2>
 <table>
-    <tr><th></th><th>Zero candidates</th><th>One candidate</th><th>Two or more candidates</th><th>Total</th></tr>
+    <tr><th scope="col"><span class="visually-hidden">Area</span></th><th scope="col">Zero candidates</th><th scope="col">One candidate</th><th scope="col">Two or more candidates</th><th scope="col">Total</th></tr>
     <tr>
-        <td>All of DC</td>
+        <th scope="row">All of DC</th>
         <td>{{ dc_totals.no_candidates }}</td>
         <td>{{ dc_totals.one_candidate }}</td>
         <td>{{ dc_totals.two_plus_candidates }}</td>
@@ -43,7 +43,7 @@
 
 <h3>Number of Candidates by Ward</h3>
 <table>
-    <tr><th>Ward</th><th>Zero candidates</th><th>One candidate</th><th>Two or more candidates</th><th>Total</th></tr>
+    <tr><th scope="col">Ward</th><th scope="col">Zero candidates</th><th scope="col">One candidate</th><th scope="col">Two or more candidates</th><th scope="col">Total</th></tr>
     {% for ward, row in by_ward %}
     <tr>
         <td><a href="{{ ward.get_absolute_url }}">{{ ward.name }}</a></td>
@@ -58,10 +58,10 @@
 <h3>Number of Candidates by ANC</h3>
 <p class="muted">In order to conduct business, ANCs need at least 50% of their districts to be represented by a commissioner. Rows where 50% or more of the districts have no current-cycle candidate are highlighted.</p>
 <table>
-    <tr><th>ANC</th><th>Zero candidates</th><th>One candidate</th><th>Two or more candidates</th><th>Total</th></tr>
+    <tr><th scope="col">ANC</th><th scope="col">Zero candidates</th><th scope="col">One candidate</th><th scope="col">Two or more candidates</th><th scope="col">Total</th></tr>
     {% for anc, row in by_anc %}
     <tr{% if row.mostly_uncontested %} class="term-future"{% endif %}>
-        <td><a href="{{ anc.get_absolute_url }}">ANC {{ anc.designator }}</a></td>
+        <td><a href="{{ anc.get_absolute_url }}">ANC {{ anc.designator }}</a>{% if row.mostly_uncontested %}<span class="visually-hidden"> (highlighted: half or more districts have no candidate)</span>{% endif %}</td>
         <td>{{ row.no_candidates }}</td>
         <td>{{ row.one_candidate }}</td>
         <td>{{ row.two_plus_candidates }}</td>

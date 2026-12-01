@@ -375,7 +375,7 @@ class RcvDisplayTests(RcvFixtureMixin, PageRenderingTestCase):
         response = self.client.get(self.d1.get_absolute_url())
         self.assertContains(response, 'Ranked-choice rounds')
         for heading in ('Round 1', 'Round 2', 'Round 3'):
-            self.assertContains(response, f'<th>{heading}</th>', html=True)
+            self.assertContains(response, f'<th scope="col">{heading}</th>', html=True)
         self.assertContains(response, RELEASE_5)
         self.assertContains(response, 'href="https://www.rcvis.com/v/1a01-4"')
         self.assertNotContains(response, 'No candidate has a majority of first-choice votes')
@@ -386,7 +386,7 @@ class RcvDisplayTests(RcvFixtureMixin, PageRenderingTestCase):
         # Winner first, then by how long each candidate lasted, inactive ballots last.
         self.assertEqual(names, ['Matt Malinowski', 'Karla M. Lewis', 'Ada Avitabile', 'Write-in', 'Inactive ballots'])
         self.assertIn('<td>237</td> <td>237</td> <td>325</td> <td>Leading</td>', table)
-        self.assertIn('<td>173</td> <td>173</td> <td>—</td> <td>Eliminated in round 2</td>', table)
+        self.assertIn('<td>173</td> <td>173</td> <td><span aria-hidden="true">—</span><span class="visually-hidden">none</span></td> <td>Eliminated in round 2</td>', table)
         self.assertIn('<td>274</td> <td>275</td> <td>310</td> <td>Trailing</td>', table)
 
     def test_certified_round_table_says_won_and_runner_up(self):

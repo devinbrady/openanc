@@ -1,5 +1,5 @@
 <table class="district-table">
-    <tr><th>District</th><th>Commissioner</th>{% for status in ballot_statuses %}<th>{{ status.name }}</th>{% endfor %}</tr>
+    <tr><th scope="col">District</th><th scope="col">Commissioner</th>{% for status in ballot_statuses %}<th scope="col">{{ status.name }}</th>{% endfor %}</tr>
     {% for district in districts %}
     <tr>
         <td><a href="{{ district.get_absolute_url }}">SMD {{ district.designator }}</a></td>
@@ -15,7 +15,7 @@
         {% for candidates in district.ballot_columns %}
         <td>
             {% for candidate in candidates %}
-                {% if candidate.is_vote_leader %}<strong>{% endif %}<a href="{{ candidate.person.get_absolute_url }}">{{ candidate.person.full_name }}</a>{% if candidate.is_vote_leader %}</strong>{% endif %}{% if not forloop.last %}, {% endif %}
+                {% if candidate.is_vote_leader %}<strong>{% endif %}<a href="{{ candidate.person.get_absolute_url }}">{{ candidate.person.full_name }}</a>{% if candidate.is_vote_leader %}</strong><span class="visually-hidden"> ({% if vote_leaders_election.results_are_final %}winner{% else %}leading{% endif %})</span>{% endif %}{% if not forloop.last %}, {% endif %}
             {% endfor %}
             {% if district.write_in_leads_column == forloop.counter0 %}{% if candidates %}<br>{% endif %}<strong>Write-in leads, name unknown</strong>{% endif %}
         </td>

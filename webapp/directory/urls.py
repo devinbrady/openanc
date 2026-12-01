@@ -28,6 +28,7 @@ urlpatterns = [
     path('people/', views.PersonListView.as_view(), name='person_list'),
     path('people/<slug:slug>/', views.PersonDetailView.as_view(), name='person_detail'),
     path('about/', views.AboutView.as_view(), name='about'),
+    path('accessibility/', views.AccessibilityView.as_view(), name='accessibility'),
     path('updates/', views.UpdatesView.as_view(), name='updates'),
     path('counts/', views.CountsView.as_view(), name='counts'),
     path('contested/', views.ContestedMapView.as_view(), name='contested'),
