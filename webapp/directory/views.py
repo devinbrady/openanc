@@ -682,6 +682,13 @@ def robots_txt(request):
     return HttpResponse(render_to_string('directory/robots.txt'), content_type='text/plain; charset=utf-8')
 
 
+@cache_control(no_cache=True)
+def healthz(request):
+    # Fly's health check (fly.toml) hits this on every machine every 15 seconds. It deliberately
+    # skips the database so a scale-to-zero Postgres can suspend while the site is idle.
+    return HttpResponse(b'ok', content_type='text/plain')
+
+
 @require_safe
 def favicon_ico(request):
     # Browsers and crawlers request /favicon.ico regardless of base.html's <link> tags. Not a
