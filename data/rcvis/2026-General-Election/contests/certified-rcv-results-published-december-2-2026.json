@@ -1,0 +1,122 @@
+[
+ {
+  "ContestNumber": 4,
+  "DetailedReportUrl": "/download/RCV/f2e913f2-ba32-4b50-a466-7ecd54b095f4.csv",
+  "OfficeName": "DELEGATE TO THE HOUSE OF REPRESENTATIVES FROM THE DISTRICT OF COLUMBIA",
+  "SeatCount": 1,
+  "TotalVotesTallied": 236852,
+  "VisualizationSourceURL": "https://www.rcvis.com/v/delegate-5"
+ },
+ {
+  "ContestNumber": 5,
+  "DetailedReportUrl": "/download/RCV/d5123ceb-9395-49ba-81f2-17785fc06571.csv",
+  "OfficeName": "MAYOR OF THE DISTRICT OF COLUMBIA",
+  "SeatCount": 1,
+  "TotalVotesTallied": 236533,
+  "VisualizationSourceURL": "https://www.rcvis.com/v/mayor-19"
+ },
+ {
+  "ContestNumber": 7,
+  "DetailedReportUrl": "/download/RCV/f2b4f219-106a-49be-9793-0eb1f1d5a216.csv",
+  "OfficeName": "AT-LARGE MEMBER OF THE COUNCIL OF THE DISTRICT OF COLUMBIA",
+  "SeatCount": 2,
+  "TotalVotesTallied": 236533,
+  "VisualizationSourceURL": "https://www.rcvis.com/v/at-large-13"
+ },
+ {
+  "ContestNumber": 8,
+  "DetailedReportUrl": "/download/RCV/c240fd03-4537-484d-9e1c-d28e2c54348d.csv",
+  "OfficeName": "WARD ONE MEMBER OF THE COUNCIL OF THE DISTRICT OF COLUMBIA",
+  "SeatCount": 1,
+  "TotalVotesTallied": 30727,
+  "VisualizationSourceURL": "https://www.rcvis.com/v/ward-one-council-5"
+ },
+ {
+  "ContestNumber": 10,
+  "DetailedReportUrl": "/download/RCV/899d2a19-2bef-493f-80f0-9a7acb336a1a.csv",
+  "OfficeName": "WARD FIVE MEMBER OF THE COUNCIL OF THE DISTRICT OF COLUMBIA",
+  "SeatCount": 1,
+  "TotalVotesTallied": 33657,
+  "VisualizationSourceURL": "https://www.rcvis.com/v/ward-five-council-5"
+ },
+ {
+  "ContestNumber": 18,
+  "DetailedReportUrl": "/download/RCV/eea898ec-0bd6-48c5-93f6-006ea484d7b4.csv",
+  "OfficeName": "WARD SIX MEMBER OF THE STATE BOARD OF EDUCATION",
+  "SeatCount": 1,
+  "TotalVotesTallied": 35880,
+  "VisualizationSourceURL": "https://www.rcvis.com/v/ward-six-sboe-5"
+ },
+ {
+  "ContestNumber": 31,
+  "DetailedReportUrl": "/download/RCV/a281ce39-7f16-4d13-abff-4ac7167fea07.csv",
+  "OfficeName": "ANC-1B03",
+  "SeatCount": 1,
+  "TotalVotesTallied": 821,
+  "VisualizationSourceURL": "https://www.rcvis.com/v/1b03-5"
+ },
+ {
+  "ContestNumber": 55,
+  "DetailedReportUrl": "/download/RCV/d169119b-46f0-4e46-ad5a-593387d50471.csv",
+  "OfficeName": "ANC-1E02",
+  "SeatCount": 1,
+  "TotalVotesTallied": 640,
+  "VisualizationSourceURL": "https://www.rcvis.com/v/1e02-5"
+ },
+ {
+  "ContestNumber": 71,
+  "DetailedReportUrl": "/download/RCV/c5f7fcb1-b98b-4f39-98f3-a9feae795e06.csv",
+  "OfficeName": "ANC-2B02",
+  "SeatCount": 1,
+  "TotalVotesTallied": 730,
+  "VisualizationSourceURL": "https://www.rcvis.com/v/2b02-5"
+ },
+ {
+  "ContestNumber": 199,
+  "DetailedReportUrl": "/download/RCV/f56bac27-23b6-4f6e-bcec-04a75ba98e1d.csv",
+  "OfficeName": "ANC-5A08",
+  "SeatCount": 1,
+  "TotalVotesTallied": 916,
+  "VisualizationSourceURL": "https://www.rcvis.com/v/5a08-5"
+ },
+ {
+  "ContestNumber": 202,
+  "DetailedReportUrl": "/download/RCV/396aeff1-70fd-409e-aa2e-618929cf82e1.csv",
+  "OfficeName": "ANC-5B02",
+  "SeatCount": 1,
+  "TotalVotesTallied": 1007,
+  "VisualizationSourceURL": "https://www.rcvis.com/v/5b02-5"
+ },
+ {
+  "ContestNumber": 205,
+  "DetailedReportUrl": "/download/RCV/bfd02290-42dc-4100-a495-b2821c7c7f47.csv",
+  "OfficeName": "ANC-5B05",
+  "SeatCount": 1,
+  "TotalVotesTallied": 1004,
+  "VisualizationSourceURL": "https://www.rcvis.com/v/5b05-5"
+ },
+ {
+  "ContestNumber": 225,
+  "DetailedReportUrl": "/download/RCV/3193cfba-3e53-4b10-84d8-99ce5c6a8ac1.csv",
+  "OfficeName": "ANC-5E02",
+  "SeatCount": 1,
+  "TotalVotesTallied": 781,
+  "VisualizationSourceURL": "https://www.rcvis.com/v/5e02-5"
+ },
+ {
+  "ContestNumber": 238,
+  "DetailedReportUrl": "/download/RCV/2abeee13-0c36-4e7a-856e-68e70131211f.csv",
+  "OfficeName": "ANC-6A02",
+  "SeatCount": 1,
+  "TotalVotesTallied": 1027,
+  "VisualizationSourceURL": "https://www.rcvis.com/v/6a02-5"
+ },
+ {
+  "ContestNumber": 242,
+  "DetailedReportUrl": "/download/RCV/791ef5a2-01cd-4c0b-be8a-b56f08558021.csv",
+  "OfficeName": "ANC-6A06",
+  "SeatCount": 1,
+  "TotalVotesTallied": 957,
+  "VisualizationSourceURL": "https://www.rcvis.com/v/anc-6a06-6"
+ }
+]
