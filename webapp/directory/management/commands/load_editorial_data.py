@@ -2,7 +2,8 @@
 own local database with a fixture from somewhere else). Loads a JSON fixture produced by
 dump_editorial_data. Safe under the standing rule that editorial rows are only ever created
 locally: loaddata upserts by primary key, so this only ever inserts new rows or updates existing
-ones to match local -- it never deletes on its own.
+ones to match local. The one thing it deletes on its own is a ranked-choice contest's old tallies
+when the fixture carries a replacement set (see clear_replaced_rcv_tallies).
 
 --prune-manifest catches the other half of that: rows that were deleted locally (and so are
 missing from the fixture, but would otherwise linger on production forever since loaddata never
@@ -21,6 +22,8 @@ from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
+from directory.models import RankedChoiceTally
+
 
 class Command(BaseCommand):
     help = "Load an editorial data fixture produced by dump_editorial_data. Run on production."
@@ -35,11 +38,28 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         with transaction.atomic():
+            self.clear_replaced_rcv_tallies(options['fixture_path'])
             call_command('loaddata', options['fixture_path'])
         self.stdout.write(self.style.SUCCESS(f"Loaded {options['fixture_path']}"))
 
         if not options['prune_manifest']:
             return
+        self.prune(options)
+
+    def clear_replaced_rcv_tallies(self, fixture_path):
+        """import_rcv_results replaces a contest's tallies wholesale, so after a new release local
+        holds the same (contest, round, candidate) rows under new primary keys. Loading those
+        next to production's old rows would break unique_rcv_tally_per_round, so drop the old
+        rows of every contest the fixture carries tallies for before loading."""
+        with open(fixture_path) as f:
+            rows = json.load(f)
+        tallies = [row for row in rows if row['model'] == 'directory.rankedchoicetally']
+        contest_ids = {row['fields']['contest'] for row in tallies}
+        RankedChoiceTally.objects.filter(contest_id__in=contest_ids).exclude(
+            pk__in=[row['pk'] for row in tallies]
+        ).delete()
+
+    def prune(self, options):
 
         with open(options['prune_manifest']) as f:
             manifest = json.load(f)

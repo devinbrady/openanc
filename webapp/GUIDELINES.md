@@ -44,7 +44,8 @@ There are three ways data changes, and all three feed the same audit trail and s
 
 History is tracked for `Person`, `CommissionerTerm`, `Candidate`, `ElectionResult`,
 `RankedChoiceContest`, `SiteUpdate` and `WriteInWinner`. (`RankedChoiceTally` rows are replaced
-wholesale on each RCV import; the contest's history records which release they came from.) `Ward`/`ANC`/`District`/`Election`/`CandidateStatus`/overlaps are static or
+wholesale on each RCV import, under new primary keys; a push drops production's old tallies for
+each contest it sends. The contest's history records which release they came from.) `Ward`/`ANC`/`District`/`Election`/`CandidateStatus`/overlaps are static or
 geographic and not tracked.
 
 ## Matching names to existing people
