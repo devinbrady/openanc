@@ -9,6 +9,9 @@ data/oanc/.last_checked
 data/temp/*.csv
 data/matching/*.csv
 
+# Obsidian vault settings (local notes app)
+.obsidian/
+
 # Files that may contain contact info
 candidates_dcboe_match.csv
 data/dcboe/pdf/
