@@ -9,9 +9,9 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase
 
-from directory.models import Person, Suggestion
+from directory.models import Person, RankedChoiceContest, RankedChoiceTally, Suggestion
 from directory.sync import EDITORIAL_MODELS
-from directory.tests.factories import make_district, make_person
+from directory.tests.factories import make_district, make_election, make_person
 
 
 class TempDirMixin:
@@ -99,6 +99,41 @@ class LoadEditorialDataTests(TempDirMixin, TestCase):
         self.assertFalse(Person.objects.filter(pk=extra.pk).exists())
         self.assertTrue(Person.objects.filter(pk=kept.pk).exists())
         self.assertIn('directory.Person: deleted 1 row(s)', out)
+
+    def make_rcv_contest(self, designator='1B03'):
+        contest = RankedChoiceContest.objects.create(
+            election=make_election(), district=make_district(designator=designator),
+            rcvis_url='https://www.rcvis.com/v/x', release_name='Release', num_rounds=1,
+        )
+        self.add_tallies(contest)
+        return contest
+
+    def add_tallies(self, contest):
+        for name in ('David Seidman', 'Write-in'):
+            RankedChoiceTally.objects.create(contest=contest, round_number=1, candidate_name_raw=name, votes=1)
+
+    def test_replaced_rcv_tallies_load_over_production_rows_with_old_pks(self):
+        # import_rcv_results replaces a contest's tallies wholesale, so local has the same
+        # (contest, round, name) rows under new primary keys; production still has the old ones.
+        contest = self.make_rcv_contest()
+        contest.tallies.all().delete()
+        self.add_tallies(contest)
+        local_pks = set(contest.tallies.values_list('pk', flat=True))
+        self.dump()
+        contest.tallies.all().delete()
+        self.add_tallies(contest)  # production's copy, under different pks
+
+        run('load_editorial_data', self.path('data.json'))
+
+        self.assertEqual(set(contest.tallies.values_list('pk', flat=True)), local_pks)
+
+    def test_tallies_of_contests_not_in_fixture_are_left_alone(self):
+        self.dump()
+        other = self.make_rcv_contest(designator='2B02')
+
+        run('load_editorial_data', self.path('data.json'))
+
+        self.assertEqual(other.tallies.count(), 2)
 
     def test_prune_with_nothing_extra_prints_nothing_about_deletes(self):
         make_person(full_name='Kept')
