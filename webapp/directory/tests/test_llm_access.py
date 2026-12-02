@@ -1,6 +1,7 @@
 """The machine-readable side of the site (issue 101): a JSON lookup that answers "who is my ANC
 commissioner?" from a latitude/longitude, a JSON view of one district, /llms.txt describing them,
 and robots.txt. All of it is cacheable so assistants and crawlers don't need to re-fetch."""
+import re
 from datetime import timedelta
 
 from django.test import SimpleTestCase
@@ -192,6 +193,35 @@ class LlmsTxtAndRobotsTests(PageRenderingTestCase):
         self.assertTrue(body.startswith('# OpenANC'))
         self.assertIn('http://testserver/api/lookup/?lat=', body)
         self.assertIn('http://testserver/api/districts/2022/1A01/', body)
+
+    def test_llms_txt_follows_the_llmstxt_org_structure(self):
+        # https://llmstxt.org/: one H1, then a blockquote summary, then free-form markdown with no
+        # headings, then H2 sections that hold only "- [name](url): notes" link lists.
+        body = self.client.get('/llms.txt').content.decode()
+        lines = body.splitlines()
+        self.assertTrue(lines[0].startswith('# '))
+        self.assertTrue(next(line for line in lines[1:] if line.strip()).startswith('> '))
+
+        first_h2 = next(i for i, line in enumerate(lines) if line.startswith('## '))
+        self.assertFalse([line for line in lines[1:first_h2] if line.startswith('#')])
+
+        link_item = re.compile(r'^- \[[^\]]+\]\(https?://[^)\s]+\)(: .+)?$')
+        sections = {}
+        for line in lines[first_h2:]:
+            if line.startswith('## '):
+                current = sections.setdefault(line[3:], [])
+            elif line.strip():
+                self.assertRegex(line, link_item, f'non-link line in "{list(sections)[-1]}" section')
+                current.append(line)
+        self.assertTrue(all(sections.values()), 'every H2 section lists at least one link')
+
+        api_links = ' '.join(sections['API'])
+        self.assertIn('(http://testserver/api/lookup/?lat=', api_links)
+        self.assertIn('(http://testserver/api/districts/2022/1A01/)', api_links)
+
+    def test_html_pages_declare_llms_txt_as_describedby(self):
+        response = self.client.get(reverse('directory:home'))
+        self.assertContains(response, '<link rel="describedby" href="/llms.txt">', html=True)
 
     def test_robots_txt_allows_crawling_but_not_admin_or_forms(self):
         response = self.client.get('/robots.txt')
