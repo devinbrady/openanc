@@ -4,7 +4,7 @@
 
 DC is split into 8 wards, 46 ANCs and 345 Single Member Districts ({{ redistricting_year }} boundaries). Each SMD elects one unpaid commissioner for a two-year term. A district designator like "1A01" means ward 1, ANC 1A, district 01. A few ANCs span two wards and have designators like "3/4G01" or "6/8F01". In URLs the "/" is written as "-", so "6/8F01" becomes "6-8F01".
 
-## Find someone's ANC commissioner
+To find someone's ANC commissioner:
 
 1. Geocode the street address to a latitude and longitude yourself. OpenANC does not geocode addresses.
 2. GET {{ base_url }}/api/lookup/?lat=38.8977&lng=-77.0365
@@ -21,6 +21,11 @@ A point outside DC returns 404, and missing or invalid coordinates return 400. E
 If you already know the district, GET {{ base_url }}/api/districts/{{ redistricting_year }}/1A01/ for the same JSON.
 
 Responses can be cached for an hour; the data changes only when the maintainer publishes updates.
+
+## API
+
+- [Look up a district by latitude and longitude]({{ base_url }}/api/lookup/?lat=38.8977&lng=-77.0365): JSON for the district containing the point
+- [One district by designator]({{ base_url }}/api/districts/{{ redistricting_year }}/1A01/): the same JSON when you already know the district
 
 ## Pages
 
