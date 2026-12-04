@@ -148,6 +148,20 @@ free. The RCVis API key isn't used (see `directory/rcv.py`).
 Before certified results, import DCBOE's final RCV release: a `certified` run of
 `import_election_results` marks the ranked-choice winner where one has been imported.
 
+### Commissioner-elect terms
+
+Once results are certified, create the winners' terms (January 2 after the election to January 2
+two years later):
+
+```bash
+python manage.py create_commissioner_elect_terms --year 2026           # dry run
+python manage.py create_commissioner_elect_terms --year 2026 --apply
+```
+
+Seats it can't fill are listed and skipped: write-in wins DCBOE hasn't named, named write-in
+winners not matched to a person, and seats nobody won. Rerun it after adding write-in winners;
+existing terms are left alone. Then push to production.
+
 ## Pushing changes to production
 
 Run these yourself, from `webapp/`:
@@ -210,8 +224,8 @@ python manage.py test directory.tests.test_suggestion_apply.ApplyNewCommissioner
 
 ## Reference: management commands
 
-You only run `check_oanc_commissioners`, `draft_site_update`, `import_election_results` and
-`import_rcv_results` directly; `ops/sync_production.sh` calls the rest.
+You only run `check_oanc_commissioners`, `draft_site_update`, `import_election_results`,
+`import_rcv_results` and `create_commissioner_elect_terms` directly; `ops/sync_production.sh` calls the rest.
 
 | Command | Runs where | Purpose |
 |---|---|---|
@@ -219,6 +233,7 @@ You only run `check_oanc_commissioners`, `draft_site_update`, `import_election_r
 | `draft_site_update [--date] [--since]` | local | Draft an Updates-page entry from the audit trail |
 | `import_election_results <csv> --year --status --as-of [--apply]` | local | Load a DCBOE results CSV (dry run unless `--apply`) |
 | `import_rcv_results --year [--release] [--apply]` | local | Load DCBOE's ranked-choice rounds from RCVis (dry run unless `--apply`) |
+| `create_commissioner_elect_terms --year [--apply]` | local | Create next terms for certified winners (dry run unless `--apply`) |
 | `backfill_person_aliases [--apply]` | local | Add aliases from spellings already in the database and DCBOE lists |
 | `dump_editorial_data --output --manifest` | local | Export editorial data + PK manifest (used by `push`) |
 | `load_editorial_data <path> [--prune-manifest] [--yes]` | production | Load an editorial fixture (used by `push`) |
