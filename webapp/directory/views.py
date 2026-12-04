@@ -92,7 +92,7 @@ class DistrictListView(TemplateView):
             # Computed across ALL districts (not per ANC) so every ANC's table has identical
             # candidate columns and they stay lined up down the page.
             all_districts = [district for anc in ancs for district in anc.districts.all()]
-            context['ballot_statuses'], context['vote_leaders_election'] = _attach_ballot_columns(all_districts)
+            context.update(_attach_district_table_columns(all_districts))
 
             for anc in ancs:
                 for district in anc.districts.all():
@@ -103,6 +103,58 @@ class DistrictListView(TemplateView):
                     district.future_term = future[0] if future else None
             context['ancs'] = ancs
         return context
+
+
+def _attach_district_table_columns(districts):
+    """Context for _district_table.html's columns after Commissioner, driven by the data:
+
+    - Current election certified: one Commissioner-Elect column (see _attach_commissioner_elect).
+    - Otherwise: one column per candidate status anyone holds (see _attach_ballot_columns), which
+      is none at all early in a cycle, before any candidates are added.
+    """
+    districts = list(districts)
+    elect_election = _attach_commissioner_elect(districts)
+    if elect_election:
+        return {'ballot_statuses': [], 'vote_leaders_election': None, 'elect_election': elect_election}
+    statuses, vote_leaders_election = _attach_ballot_columns(districts)
+    return {'ballot_statuses': statuses, 'vote_leaders_election': vote_leaders_election, 'elect_election': None}
+
+
+def _attach_commissioner_elect(districts):
+    """If the current election's results are certified, sets district.commissioner_elect on each
+    district and returns the Election; otherwise returns None and sets nothing.
+
+    commissioner_elect is the winning candidate's Person, or for a write-in win the
+    WriteInWinner's Person (or its raw name when it isn't matched to a Person yet), or None.
+    district.write_in_elect is True for a write-in win DCBOE hasn't named yet, so the table can
+    tell that apart from a seat nobody won (e.g. a withdrawn candidate got the most votes)."""
+    election = Election.objects.filter(
+        year=settings.CURRENT_ELECTION_YEAR, results_status=Election.RESULTS_CERTIFIED
+    ).first()
+    if election is None:
+        return None
+    winners = ElectionResult.objects.filter(election=election, district__in=districts, is_winner=True).select_related(
+        'candidate__person'
+    )
+    winner_by_district = {r.district_id: r for r in winners}
+    write_ins = {
+        w.district_id: w
+        for w in WriteInWinner.objects.filter(election=election, district__in=districts).select_related('person')
+    }
+    for district in districts:
+        district.commissioner_elect = None
+        district.write_in_elect = False
+        result = winner_by_district.get(district.id)
+        if result is None:
+            continue
+        if result.candidate_id:
+            district.commissioner_elect = result.candidate.person
+        elif district.id in write_ins:
+            write_in = write_ins[district.id]
+            district.commissioner_elect = write_in.person or write_in.candidate_name_raw
+        else:
+            district.write_in_elect = True
+    return election
 
 
 def _attach_ballot_columns(districts):
@@ -715,7 +767,7 @@ class ANCDetailView(DetailView):
             current, future, former = _split_commissioner_terms(district)
             district.current_term = current[0] if current else None
             district.future_term = future[0] if future else None
-        context['ballot_statuses'], context['vote_leaders_election'] = _attach_ballot_columns(context['districts'])
+        context.update(_attach_district_table_columns(context['districts']))
         context['links'] = self.object.links.filter(publish=True)
         context['overlaps'] = self.object.overlaps_from.select_related('to_anc').order_by('-overlap_percentage')
         context.update(mapbox_context())
@@ -748,7 +800,7 @@ class WardDetailView(DetailView):
             current, future, former = _split_commissioner_terms(district)
             district.current_term = current[0] if current else None
             district.future_term = future[0] if future else None
-        context['ballot_statuses'], context['vote_leaders_election'] = _attach_ballot_columns(context['districts'])
+        context.update(_attach_district_table_columns(context['districts']))
         context.update(mapbox_context())
         context['boundary_geometry'] = boundary_geometry('ward', self.object.ward_number, self.object.redistricting_year)
         context['district_designators'] = [district.designator for district in context['districts']]

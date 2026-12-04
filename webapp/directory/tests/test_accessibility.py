@@ -165,8 +165,9 @@ class VoteLeaderTextTests(AccessibilityTestCase):
         self.election.results_status = 'certified'
         self.election.save()
         ElectionResult.objects.update(is_winner=True)
+        # The list tables switch to a Commissioner-Elect column once certified; the summary keeps bold.
         self.assertContains(
-            self.client.get(reverse('directory:district_list')),
+            self.client.get(summary_url),
             '</a></strong><span class="visually-hidden"> (winner)</span>',
             count=1,
         )

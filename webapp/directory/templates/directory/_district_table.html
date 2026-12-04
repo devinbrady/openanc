@@ -1,17 +1,30 @@
 <table class="district-table">
-    <tr><th scope="col">District</th><th scope="col">Commissioner</th>{% for status in ballot_statuses %}<th scope="col">{{ status.name }}</th>{% endfor %}</tr>
+    <tr><th scope="col">District</th><th scope="col">Commissioner</th>{% if elect_election %}<th scope="col">Commissioner-Elect</th>{% endif %}{% for status in ballot_statuses %}<th scope="col">{{ status.name }}</th>{% endfor %}</tr>
     {% for district in districts %}
     <tr>
         <td><a href="{{ district.get_absolute_url }}">SMD {{ district.designator }}</a></td>
         <td>
             {% if district.current_term %}
                 <a href="{{ district.current_term.person.get_absolute_url }}">{{ district.current_term.person.full_name }}</a>
-            {% elif district.future_term %}
+            {% elif district.future_term and not elect_election %}
                 <a href="{{ district.future_term.person.get_absolute_url }}">{{ district.future_term.person.full_name }}</a> <span class="tag">elect</span>
             {% else %}
                 <span class="muted">Vacant</span>
             {% endif %}
         </td>
+        {% if elect_election %}
+        <td>
+            {% if district.commissioner_elect.get_absolute_url %}
+                <a href="{{ district.commissioner_elect.get_absolute_url }}">{{ district.commissioner_elect.full_name }}</a>
+            {% elif district.commissioner_elect %}
+                {{ district.commissioner_elect }}
+            {% elif district.write_in_elect %}
+                <span class="muted">Write-in, name not yet known</span>
+            {% else %}
+                <span class="muted">No winner</span>
+            {% endif %}
+        </td>
+        {% endif %}
         {% for candidates in district.ballot_columns %}
         <td>
             {% for candidate in candidates %}

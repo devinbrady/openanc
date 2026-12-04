@@ -159,11 +159,13 @@ class PageSmokeTests(PageRenderingTestCase):
         response = self.client.get(reverse('directory:district_list'))
         self.assertContains(response, 'leading in the unofficial 2026 vote count as of November 5, 2026.')
 
+        # Once certified, the tables switch to a Commissioner-Elect column and the bold note goes.
         self.election.results_status = 'certified'
         self.election.save()
         ElectionResult.objects.update(is_winner=True)
         response = self.client.get(reverse('directory:district_list'))
-        self.assertContains(response, 'Candidates in <strong>bold</strong> won the 2026 election.')
+        self.assertNotContains(response, 'in <strong>bold</strong>')
+        self.assertContains(response, 'Commissioner-Elect is the winner of the certified 2026 election.')
 
     def test_vote_leader_note_hidden_without_results(self):
         for url in (reverse('directory:district_list'), self.ward.get_absolute_url(), self.anc.get_absolute_url()):
@@ -182,20 +184,124 @@ class PageSmokeTests(PageRenderingTestCase):
         district = next(d for anc in response.context['ancs'] for d in anc.districts.all() if d.id == self.district.id)
         self.assertEqual(district.write_in_leads_column, 1)
 
-        # Once certified, the named write-in winner is bolded instead.
+        # Once certified, the named write-in winner is the commissioner-elect.
         self.election.results_status = 'certified'
         self.election.save()
         ElectionResult.objects.filter(ranking=1).update(is_winner=True, is_write_in_winner=True)
         WriteInWinner.objects.create(election=self.election, district=self.district, person=write_in_candidate.person)
         response = self.client.get(reverse('directory:district_list'))
         self.assertNotContains(response, 'Write-in leads')
-        self.assertContains(response, f'<strong><a href="{write_in_candidate.person.get_absolute_url()}">Write In Person</a></strong>')
+        district = next(d for anc in response.context['ancs'] for d in anc.districts.all() if d.id == self.district.id)
+        self.assertEqual(district.commissioner_elect, write_in_candidate.person)
+        # The district summary still bolds the named write-in winner.
+        summary = self.client.get(reverse(
+            'directory:district_summary',
+            kwargs={'year': self.district.redistricting_year, 'designator': self.district.designator},
+        ))
+        self.assertNotContains(summary, 'Write-in leads')
+        self.assertContains(summary, f'<strong><a href="{write_in_candidate.person.get_absolute_url()}">Write In Person</a></strong>')
 
     def test_district_tables_put_write_in_leads_in_last_column_without_write_in_candidates(self):
         self._result(self.district, 30, 1)
         self._result(self.district, 10, 2, candidate=self.candidate)
         response = self.client.get(reverse('directory:district_list'))
         self.assertContains(response, '<br><strong>Write-in leads, name unknown</strong>', count=1)
+
+    def _certify(self):
+        self.election.results_status = 'certified'
+        self.election.save()
+
+    def _list_urls(self):
+        return (reverse('directory:district_list'), self.ward.get_absolute_url(), self.anc.get_absolute_url())
+
+    def test_certified_results_replace_status_columns_with_commissioner_elect(self):
+        write_in = make_candidate_status(name='Write-In Candidate', display_order=5)
+        make_candidate(make_person(full_name='Write In Person'), self.election, self.district, status=write_in)
+        loser = make_candidate(make_person(full_name='Losing Person'), self.election, self.district, status=self.status)
+        self._result(self.district, 100, 1, candidate=self.candidate, is_winner=True)
+        self._result(self.district, 50, 2, candidate=loser)
+        self._certify()
+
+        for url in self._list_urls():
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                content = response.content.decode()
+                self.assertEqual(
+                    content.count('<th scope="col">'), content.count('<table class="district-table">') * 3,
+                )
+                self.assertContains(response, '<th scope="col">Commissioner-Elect</th>')
+                self.assertNotContains(response, '<th scope="col">On the Ballot</th>')
+                self.assertNotContains(response, 'Write-In Candidate')
+                self.assertNotContains(response, 'Losing Person')
+                self.assertContains(response, f'<a href="{self.candidate.person.get_absolute_url()}">A Candidate</a>')
+                self.assertContains(response, self.person.full_name)
+
+    def test_certified_district_list_gives_every_anc_the_commissioner_elect_column(self):
+        make_district(designator='2B01', anc=make_anc(designator='2B'), ward=self.ward)
+        self._result(self.district, 100, 1, candidate=self.candidate, is_winner=True)
+        self._certify()
+        response = self.client.get(reverse('directory:district_list'))
+        self.assertContains(response, '<th scope="col">Commissioner-Elect</th>', count=2)
+
+    def test_certified_commissioner_elect_handles_write_ins_and_no_winner(self):
+        named = make_district(designator='1A02', anc=self.anc, ward=self.ward)
+        unnamed = make_district(designator='1A03', anc=self.anc, ward=self.ward)
+        no_person = make_district(designator='1A04', anc=self.anc, ward=self.ward)
+        nobody = make_district(designator='1A05', anc=self.anc, ward=self.ward)
+        winner = make_person(full_name='Named Write In')
+        self._result(named, 40, 1, is_winner=True, is_write_in_winner=True)
+        WriteInWinner.objects.create(election=self.election, district=named, person=winner, candidate_name_raw='NAMED')
+        self._result(unnamed, 30, 1, is_winner=True, is_write_in_winner=True)
+        self._result(no_person, 20, 1, is_winner=True, is_write_in_winner=True)
+        WriteInWinner.objects.create(election=self.election, district=no_person, candidate_name_raw='Raw Name')
+        # A withdrawn candidate got the most votes, so nobody won.
+        self._result(nobody, 60, 1, candidate=make_candidate(make_person(full_name='Withdrawn'), self.election, nobody, status=self.status))
+        self._certify()
+
+        response = self.client.get(self.anc.get_absolute_url())
+        by_designator = {d.designator: d for d in response.context['districts']}
+        self.assertEqual(by_designator['1A02'].commissioner_elect, winner)
+        self.assertContains(response, f'<a href="{winner.get_absolute_url()}">Named Write In</a>')
+        self.assertIsNone(by_designator['1A03'].commissioner_elect)
+        self.assertContains(response, 'Write-in, name not yet known', count=1)
+        self.assertEqual(by_designator['1A04'].commissioner_elect, 'Raw Name')
+        self.assertContains(response, 'Raw Name')
+        self.assertContains(response, 'No winner', count=2)  # 1A05, and 1A01 with no result rows
+
+    def test_certified_commissioner_column_does_not_repeat_a_future_term(self):
+        vacant = make_district(designator='1A02', anc=self.anc, ward=self.ward)
+        today = timezone.localdate()
+        incoming = make_person(full_name='Incoming Person')
+        make_commissioner_term(incoming, vacant, start_date=today + timedelta(days=30), end_date=today + timedelta(days=760))
+        winning = make_candidate(incoming, self.election, vacant, status=self.status)
+        self._result(vacant, 10, 1, candidate=winning, is_winner=True)
+        self._certify()
+        response = self.client.get(self.anc.get_absolute_url())
+        self.assertContains(response, 'Incoming Person', count=1)
+        self.assertNotContains(response, '<span class="tag">elect</span>')
+
+    def test_unofficial_results_keep_status_columns(self):
+        self._result(self.district, 100, 1, candidate=self.candidate, is_winner=True)
+        self.election.results_status = 'unofficial'
+        self.election.save()
+        for url in self._list_urls():
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, '<th scope="col">On the Ballot</th>')
+                self.assertNotContains(response, 'Commissioner-Elect')
+
+    def test_new_cycle_with_no_candidates_shows_only_commissioner(self):
+        # Jan 2027: CURRENT_ELECTION_YEAR moves to 2028; last cycle's certified results don't count.
+        self._result(self.district, 100, 1, candidate=self.candidate, is_winner=True)
+        self._certify()
+        with self.settings(CURRENT_ELECTION_YEAR=2028):
+            for url in self._list_urls():
+                with self.subTest(url=url):
+                    response = self.client.get(url)
+                    content = response.content.decode()
+                    self.assertIn('<th scope="col">Commissioner</th>', content)
+                    self.assertNotIn('Commissioner-Elect', content)
+                    self.assertNotIn('On the Ballot', content)
 
     def test_ward_and_anc_detail_omit_candidate_columns_when_no_one_is_on_the_ballot(self):
         self.candidate.delete()
