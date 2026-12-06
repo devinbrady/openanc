@@ -1,3 +1,6 @@
 {% if vote_leaders_election %}{% with election=vote_leaders_election %}
 <p class="muted">{% if election.results_are_final %}Candidates in <strong>bold</strong> won the {{ election.year }} election.{% else %}Candidates in <strong>bold</strong> are leading in the unofficial {{ election.year }} vote count{% if election.results_as_of %} as of {{ election.results_as_of|date:"F j, Y" }}{% endif %}.{% endif %}</p>
 {% endwith %}{% endif %}
+{% if elect_election %}
+<p class="muted">Commissioner-Elect is the winner of the certified {{ elect_election.year }} election.</p>
+{% endif %}

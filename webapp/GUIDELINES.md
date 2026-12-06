@@ -109,6 +109,11 @@ leader (and, at certification, the winner) is whoever was elected in the last ro
 always the first-choice leader: in 2026's fifth preliminary release, 5E02's first-choice leader
 lost in round 3. Read the dry-run report for those flagged contests before applying.
 
+Create commissioner-elect terms with `create_commissioner_elect_terms` as soon as results are
+certified, not after January 2: without them every seat reads "Vacant" once the outgoing terms
+end, and the list pages' Commissioner-Elect column goes away when `CURRENT_ELECTION_YEAR` moves on.
+Expect to fix some by hand afterward (winners who decline or are never sworn in, recounts).
+
 DCBOE posts a new RCVis visualization for each release, so its links change every time. The
 import always reads them from DCBOE's list rather than guessing slugs. RCVis is a small
 volunteer-run service. Our API agreement caps us at 1,000 GETs a week, and although we read the
