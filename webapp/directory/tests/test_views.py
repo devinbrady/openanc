@@ -193,13 +193,16 @@ class PageSmokeTests(PageRenderingTestCase):
         self.assertNotContains(response, 'Write-in leads')
         district = next(d for anc in response.context['ancs'] for d in anc.districts.all() if d.id == self.district.id)
         self.assertEqual(district.commissioner_elect, write_in_candidate.person)
-        # The district summary still bolds the named write-in winner.
+        # The map's district summary shows the named write-in winner as commissioner-elect too.
         summary = self.client.get(reverse(
             'directory:district_summary',
             kwargs={'year': self.district.redistricting_year, 'designator': self.district.designator},
         ))
         self.assertNotContains(summary, 'Write-in leads')
-        self.assertContains(summary, f'<strong><a href="{write_in_candidate.person.get_absolute_url()}">Write In Person</a></strong>')
+        self.assertContains(
+            summary,
+            f'<strong>Commissioner-elect:</strong> <a href="{write_in_candidate.person.get_absolute_url()}">Write In Person</a>',
+        )
 
     def test_district_tables_put_write_in_leads_in_last_column_without_write_in_candidates(self):
         self._result(self.district, 30, 1)
@@ -553,6 +556,62 @@ class PageSmokeTests(PageRenderingTestCase):
         response = self._summary(empty)
         self.assertContains(response, '<li><strong>Write-in leads, name unknown</strong></li>')
         self.assertContains(response, 'Candidates in <strong>bold</strong> are leading')
+
+    def test_certified_district_summary_shows_commissioner_elect_instead_of_candidates(self):
+        loser = make_candidate(make_person(full_name='Losing Person'), self.election, self.district, status=self.status)
+        self._result(self.district, 100, 1, candidate=self.candidate, is_winner=True)
+        self._result(self.district, 50, 2, candidate=loser)
+        self.election.results_status = 'certified'
+        self.election.save()
+
+        response = self._summary(self.district)
+        self.assertContains(response, f'<strong>Commissioner:</strong> <a href="{self.person.get_absolute_url()}">')
+        self.assertContains(
+            response,
+            f'<strong>Commissioner-elect:</strong> <a href="{self.candidate.person.get_absolute_url()}">A Candidate</a>',
+            count=1,
+        )
+        self.assertNotContains(response, 'candidates:')
+        self.assertNotContains(response, 'Losing Person')
+        self.assertNotContains(response, '<span class="tag">')
+        self.assertNotContains(response, '<strong><a href=')
+        self.assertNotContains(response, 'Takes office')
+
+    def test_certified_district_summary_adds_start_date_from_the_winners_term(self):
+        today = timezone.localdate()
+        start = today + timedelta(days=30)
+        make_commissioner_term(self.candidate.person, self.district, start_date=start, end_date=start + timedelta(days=730))
+        self._result(self.district, 100, 1, candidate=self.candidate, is_winner=True)
+        self.election.results_status = 'certified'
+        self.election.save()
+
+        response = self._summary(self.district)
+        self.assertContains(response, 'Commissioner-elect:', count=1)
+        self.assertContains(response, 'A Candidate', count=1)
+        self.assertContains(response, f'Takes office {start:%B} {start.day}, {start.year}')
+
+    def test_certified_district_summary_handles_unnamed_write_in_and_no_winner(self):
+        unnamed = make_district(designator='1A02', anc=self.anc, ward=self.ward)
+        self._result(unnamed, 12, 1, is_winner=True, is_write_in_winner=True)
+        nobody = make_district(designator='1A03', anc=self.anc, ward=self.ward)
+        self.election.results_status = 'certified'
+        self.election.save()
+
+        self.assertContains(
+            self._summary(unnamed),
+            '<strong>Commissioner-elect:</strong> <span class="muted">Write-in, name not yet known</span>',
+        )
+        self.assertContains(self._summary(nobody), '<strong>Commissioner-elect:</strong> <span class="muted">No winner</span>')
+
+    def test_district_summary_in_a_new_cycle_shows_only_commissioners(self):
+        self._result(self.district, 100, 1, candidate=self.candidate, is_winner=True)
+        self.election.results_status = 'certified'
+        self.election.save()
+        with self.settings(CURRENT_ELECTION_YEAR=2028):
+            response = self._summary(self.district)
+        self.assertContains(response, '<strong>Commissioner:</strong>')
+        self.assertNotContains(response, 'Commissioner-elect')
+        self.assertNotContains(response, 'A Candidate')
 
     def test_district_summary_api_404s_for_unknown_district(self):
         url = reverse('directory:district_summary', kwargs={'year': 2022, 'designator': 'ZZ99'})

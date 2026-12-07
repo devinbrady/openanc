@@ -146,7 +146,7 @@ class VoteLeaderTextTests(AccessibilityTestCase):
             votes=votes, ranking=ranking,
         )
 
-    def test_leading_candidate_is_labeled_leading_until_certified_then_winner(self):
+    def test_leading_candidate_is_labeled_leading_until_certified(self):
         self._result(100, 1, candidate=self.candidate)
         self.election.results_as_of = date(2026, 11, 5)
         self.election.save()
@@ -165,12 +165,12 @@ class VoteLeaderTextTests(AccessibilityTestCase):
         self.election.results_status = 'certified'
         self.election.save()
         ElectionResult.objects.update(is_winner=True)
-        # The list tables switch to a Commissioner-Elect column once certified; the summary keeps bold.
-        self.assertContains(
-            self.client.get(summary_url),
-            '</a></strong><span class="visually-hidden"> (winner)</span>',
-            count=1,
-        )
+        # Once certified, every page names the winner in a Commissioner-Elect label instead of bold.
+        for url in (reverse('directory:district_list'), self.ward.get_absolute_url(), self.anc.get_absolute_url(), summary_url):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertNotContains(response, 'visually-hidden"> (')
+                self.assertContains(response, 'ommissioner-')
 
 
 class TableTests(AccessibilityTestCase):

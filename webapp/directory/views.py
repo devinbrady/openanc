@@ -192,10 +192,9 @@ def _attach_vote_leaders(districts, statuses):
     Sets candidate.is_vote_leader on the leading candidate in district.ballot_columns, and
     district.write_in_leads to whether the combined write-in row is ahead. When it is,
     district.write_in_leads_column is the table column where "Write-in leads, name unknown" goes
-    (None when it isn't, or when the table has no candidate columns at all). Before certification the leader is
-    whoever ranks first; after, it's the certified winner (first place isn't always the winner).
-    DCBOE only names write-in winners at certification, so a certified write-in win bolds the
-    WriteInWinner's person instead of showing the "name unknown" text.
+    (None when it isn't, or when the table has no candidate columns at all). The leader is
+    ElectionResult.is_leader. Only called before certification: once results are certified, pages
+    show a commissioner-elect instead (see _attach_district_table_columns).
 
     Returns the current Election if any leader was found, else None, so pages can explain the bold."""
     for district in districts:
@@ -208,7 +207,6 @@ def _attach_vote_leaders(districts, statuses):
     if not results:
         return None
     election = results[0].election
-    final = election.results_are_final
     leading_candidate_ids = set()
     write_in_leads_district_ids = set()
     for result in results:
@@ -216,15 +214,8 @@ def _attach_vote_leaders(districts, statuses):
             continue
         if result.candidate_id:
             leading_candidate_ids.add(result.candidate_id)
-        elif not final:
+        else:
             write_in_leads_district_ids.add(result.district_id)
-    leading_person_ids = set()
-    if final:
-        leading_person_ids = set(
-            WriteInWinner.objects.filter(
-                election__year=settings.CURRENT_ELECTION_YEAR, district__in=districts, person__isnull=False
-            ).values_list('district_id', 'person_id')
-        )
 
     # The text goes in the Write-In Candidate column when there is one, else the last column.
     write_in_column = next(
@@ -235,10 +226,7 @@ def _attach_vote_leaders(districts, statuses):
     for district in districts:
         for candidates in district.ballot_columns:
             for candidate in candidates:
-                candidate.is_vote_leader = (
-                    candidate.id in leading_candidate_ids
-                    or (district.id, candidate.person_id) in leading_person_ids
-                )
+                candidate.is_vote_leader = candidate.id in leading_candidate_ids
         if district.id in write_in_leads_district_ids:
             district.write_in_leads = True
             district.write_in_leads_column = write_in_column
@@ -540,8 +528,19 @@ class DistrictDetailView(DetailView):
 def district_summary(request, year, designator):
     district = get_object_or_404(District, redistricting_year=year, designator=designator)
     context = _district_context(district)
-    # Same vote-leader bolding as the district tables: reuse their logic on this one district.
-    _, context['vote_leaders_election'] = _attach_ballot_columns([district])
+    # Same schedule as the district tables: candidates (with vote leaders bolded) until the
+    # current election is certified, then the commissioner-elect instead.
+    columns = _attach_district_table_columns([district])
+    context.update(columns)
+    if columns['elect_election']:
+        context['candidates_current'] = []
+        context['write_in_leads'] = False
+        elect = district.commissioner_elect
+        # The winner's term, once create_commissioner_elect_terms has made it, says when they start.
+        context['elect_term'] = next(
+            (t for t in context['future_terms'] if getattr(elect, 'pk', None) == t.person_id), None,
+        )
+        return render(request, 'directory/_district_summary.html', context)
     leader_ids = {c.id for column in district.ballot_columns for c in column if getattr(c, 'is_vote_leader', False)}
     context['candidates_current'] = list(context['candidates_current'])
     for candidate in context['candidates_current']:
