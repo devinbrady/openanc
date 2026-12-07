@@ -13,7 +13,10 @@
     <p><strong>Commissioner:</strong> <span class="muted">Vacant</span></p>
 {% endif %}
 
-{% if future_terms %}
+{% if elect_election %}
+    <p><strong>Commissioner-elect:</strong> {% if district.commissioner_elect.get_absolute_url %}<a href="{{ district.commissioner_elect.get_absolute_url }}">{{ district.commissioner_elect.full_name }}</a>{% elif district.commissioner_elect %}{{ district.commissioner_elect }}{% elif district.write_in_elect %}<span class="muted">Write-in, name not yet known</span>{% else %}<span class="muted">No winner</span>{% endif %}{% if elect_term %}<br>
+    <span class="muted">Takes office {{ elect_term.start_date|date:"F j, Y" }}</span>{% endif %}</p>
+{% elif future_terms %}
     {% for term in future_terms %}
         <p><strong>Commissioner-elect:</strong> <a href="{{ term.person.get_absolute_url }}">{{ term.person.full_name }}</a><br>
         <span class="muted">Takes office {{ term.start_date|date:"F j, Y" }}</span></p>
@@ -24,7 +27,7 @@
 <p><strong>{{ current_election_year }} candidates:</strong></p>
 <ul class="link-list">
     {% for candidate in candidates_current %}
-        <li>{% if candidate.is_vote_leader %}<strong>{% endif %}<a href="{{ candidate.person.get_absolute_url }}">{{ candidate.person.full_name }}</a>{% if candidate.is_vote_leader %}</strong><span class="visually-hidden"> ({% if vote_leaders_election.results_are_final %}winner{% else %}leading{% endif %})</span>{% endif %} <span class="tag">{{ candidate.status.name }}</span></li>
+        <li>{% if candidate.is_vote_leader %}<strong>{% endif %}<a href="{{ candidate.person.get_absolute_url }}">{{ candidate.person.full_name }}</a>{% if candidate.is_vote_leader %}</strong><span class="visually-hidden"> (leading)</span>{% endif %} <span class="tag">{{ candidate.status.name }}</span></li>
     {% endfor %}
     {% if write_in_leads %}<li><strong>Write-in leads, name unknown</strong></li>{% endif %}
 </ul>
