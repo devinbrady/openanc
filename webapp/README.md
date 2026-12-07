@@ -214,6 +214,18 @@ It should end with `OK: image builds, no missing migrations, checks pass`. Then:
 flyctl deploy --app openanc
 ```
 
+## Reading request logs
+
+gunicorn logs one line per request: time, request, status, bytes, duration and user agent (no
+client IP). To see which clients send the most requests, leaving out Fly's `/healthz` checks:
+
+```bash
+flyctl logs -a openanc --no-tail | grep -v '/healthz' | grep -o '"[^"]*"$' | sort | uniq -c | sort -rn | head -20
+```
+
+`--no-tail` prints only Fly's recent buffer. For a longer window, use the Logs page for the
+`openanc` app in the Fly dashboard.
+
 ## Running tests
 
 ```bash

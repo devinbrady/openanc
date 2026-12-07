@@ -17,4 +17,10 @@ EXPOSE 8000
 
 # Migrations run once per deploy via fly.toml's release_command, not here: with several machines
 # booting at once they would race each other.
-CMD ["gunicorn", "openanc_web.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2"]
+#
+# One access-log line per request to stdout (read with `flyctl logs`): time, request line, status,
+# bytes, duration and user agent, to see which clients keep the database awake. No client IP, in
+# line with the no-IP stance of the server-side GoatCounter counts.
+CMD ["gunicorn", "openanc_web.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "2", \
+     "--access-logfile", "-", \
+     "--access-logformat", "%(t)s \"%(r)s\" %(s)s %(B)s %(M)sms \"%(a)s\""]
