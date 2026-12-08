@@ -1036,8 +1036,29 @@ class SuggestionCreateView(CreateView):
             logger.exception('Failed to send notification email for suggestion #%s', suggestion.pk)
 
 
+def contested_map_is_live():
+    """Whether the districts-by-candidates map is worth showing: the current election has at least
+    one candidate whose status has Count as Candidate checked, and its results aren't certified
+    yet. Early in a cycle (no candidates) and after certification there's nothing to compare."""
+    if Election.objects.filter(
+        year=settings.CURRENT_ELECTION_YEAR, results_status=Election.RESULTS_CERTIFIED
+    ).exists():
+        return False
+    return Candidate.objects.filter(
+        election__year=settings.CURRENT_ELECTION_YEAR,
+        district__redistricting_year=settings.CURRENT_REDISTRICTING_YEAR,
+        status__count_as_candidate=True,
+    ).exists()
+
+
 class ContestedMapView(TemplateView):
     template_name = 'directory/contested.html'
+
+    def get(self, request, *args, **kwargs):
+        # A temporary (302) redirect, since the page comes back with the next cycle's candidates.
+        if not contested_map_is_live():
+            return redirect('directory:home')
+        return super().get(request, *args, **kwargs)
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
