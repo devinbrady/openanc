@@ -96,6 +96,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'openanc_web.context_processors.environment',
                 'openanc_web.context_processors.social_meta',
+                'openanc_web.context_processors.contested_map',
             ],
         },
     },

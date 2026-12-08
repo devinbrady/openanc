@@ -50,7 +50,7 @@ if (localStorage.getItem('sidebar-collapsed') === '1') {
         </div>
         <ul>
             {% url 'directory:home' as nav_url %}<li><a href="{{ nav_url }}"{% if request.path == nav_url %} aria-current="page"{% endif %}>Find your ANC district</a></li>
-            {% url 'directory:contested' as nav_url %}<li><a href="{{ nav_url }}"{% if request.path == nav_url %} aria-current="page"{% endif %}>Map of districts by candidates</a></li>
+{% if show_contested_map %}            {% url 'directory:contested' as nav_url %}<li><a href="{{ nav_url }}"{% if request.path == nav_url %} aria-current="page"{% endif %}>Map of districts by candidates</a></li>{% endif %}
             {% url 'directory:district_list' as nav_url %}<li><a href="{{ nav_url }}"{% if request.path == nav_url %} aria-current="page"{% endif %}>List of districts</a></li>
             {% url 'directory:person_list' as nav_url %}<li><a href="{{ nav_url }}"{% if request.path == nav_url %} aria-current="page"{% endif %}>List of people</a></li>
             {% url 'directory:counts' as nav_url %}<li><a href="{{ nav_url }}"{% if request.path == nav_url %} aria-current="page"{% endif %}>Counts</a></li>

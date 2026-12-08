@@ -22,5 +22,5 @@ class WwwRedirectTests(SimpleTestCase):
 
     @override_settings(CANONICAL_HOST='')
     def test_disabled_when_canonical_host_unset(self):
-        response = self.client.get('/', HTTP_HOST='www.openanc.org')
+        response = self.client.get('/robots.txt', HTTP_HOST='www.openanc.org')
         self.assertNotIn(response.status_code, (301, 308))

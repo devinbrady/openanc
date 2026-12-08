@@ -25,7 +25,7 @@
 <h2>Known limitations</h2>
 
 <ul>
-    <li><strong>Maps.</strong> The maps on the home page, the <a href="{% url 'directory:contested' %}">districts by candidates</a> page, and district, ANC, and ward pages are visual. Clicking a district on a map needs a mouse or touch screen. Everything on the maps is also available as text: use the address search on the home page, the <a href="{% url 'directory:district_list' %}">list of districts</a>, or the <a href="{% url 'directory:counts' %}">counts page</a>.</li>
+    <li><strong>Maps.</strong> The maps on the home page, {% if show_contested_map %}the <a href="{% url 'directory:contested' %}">districts by candidates</a> page, {% endif %}and district, ANC, and ward pages are visual. Clicking a district on a map needs a mouse or touch screen. Everything on the maps is also available as text: use the address search on the home page, the <a href="{% url 'directory:district_list' %}">list of districts</a>, or the <a href="{% url 'directory:counts' %}">counts page</a>.</li>
     <li><strong>Third-party map controls.</strong> The map, address search, and zoom buttons come from Mapbox, so we can't fully control how they work with assistive technology.</li>
     <li><strong>Linked documents.</strong> Some links go to other sites, such as the DC Board of Elections and the Office of Advisory Neighborhood Commissions, and to PDFs they publish. We don't control how accessible those are.</li>
 </ul>

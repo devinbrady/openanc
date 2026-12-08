@@ -21,3 +21,11 @@ def social_meta(request):
         'og_url': origin + request.path,
         'og_image': lazy(lambda: origin + static('directory/img/share.png'), str)(),
     }
+
+
+def contested_map(request):
+    """Whether to link the districts-by-candidates map (see contested_map_is_live). Passed as the
+    function itself so the template only runs its queries on pages that use it, not the admin."""
+    from directory.views import contested_map_is_live
+
+    return {'show_contested_map': contested_map_is_live}

@@ -523,6 +523,28 @@ class PageSmokeTests(PageRenderingTestCase):
     def test_contested(self):
         response = self.client.get(reverse('directory:contested'))
         self.assertEqual(response.status_code, 200)
+        self.assertContains(self.client.get(reverse('directory:about')), reverse('directory:contested'))
+
+    def test_contested_redirects_home_once_results_are_certified(self):
+        self.election.results_status = 'certified'
+        self.election.save()
+
+        response = self.client.get(reverse('directory:contested'))
+
+        self.assertRedirects(response, reverse('directory:home'), fetch_redirect_response=False)
+        self.assertNotEqual(response.status_code, 301)
+        self.assertNotContains(self.client.get(reverse('directory:about')), reverse('directory:contested'))
+
+    def test_contested_redirects_home_with_no_active_candidates(self):
+        """Early in a cycle (no candidates yet, or only withdrawn ones) there's nothing to map."""
+        withdrew = make_candidate_status(name='Withdrew', publish_candidate=True, count_as_candidate=False)
+        self.candidate.status = withdrew
+        self.candidate.save()
+
+        response = self.client.get(reverse('directory:contested'))
+
+        self.assertRedirects(response, reverse('directory:home'), fetch_redirect_response=False)
+        self.assertNotContains(self.client.get(reverse('directory:about')), reverse('directory:contested'))
 
     def test_district_summary_api(self):
         url = reverse(
