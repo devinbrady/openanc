@@ -1,0 +1,21 @@
+{% extends 'directory/base.html' %}
+{% block title %}Page Not Found | OpenANC{% endblock %}
+{% block og_title %}Page Not Found{% endblock %}
+
+{% block content %}
+<h1>Page Not Found</h1>
+
+<p>Hello! I'm sorry to say that the page you're looking for does not exist. Try one of these pages instead:</p>
+
+<ul>
+    <li><a href="{% url 'directory:home' %}">Find your ANC district</a></li>
+    {% if show_contested_map %}<li><a href="{% url 'directory:contested' %}">Map of districts by candidates</a></li>{% endif %}
+    <li><a href="{% url 'directory:district_list' %}">List of districts</a></li>
+    <li><a href="{% url 'directory:person_list' %}">List of people</a></li>
+    <li><a href="{% url 'directory:counts' %}">Counts</a></li>
+    <li><a href="{% url 'directory:about' %}">About OpenANC</a></li>
+    <li><a href="{% url 'directory:updates' %}">Updates</a></li>
+</ul>
+
+<p>If you followed a link on OpenANC to get here, please <a href="{% url 'directory:suggest_edit' %}">let us know</a> so we can fix it.</p>
+{% endblock %}

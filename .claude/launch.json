@@ -6,6 +6,12 @@
       "runtimeExecutable": "webapp/.venv/bin/python",
       "runtimeArgs": ["webapp/manage.py", "runserver", "8000"],
       "port": 8000
+    },
+    {
+      "name": "django-nodebug",
+      "runtimeExecutable": "/usr/bin/env",
+      "runtimeArgs": ["DJANGO_DEBUG=False", "DJANGO_ALLOWED_HOSTS=localhost,127.0.0.1", "webapp/.venv/bin/python", "webapp/manage.py", "runserver", "--nostatic", "8001"],
+      "port": 8001
     }
   ]
 }
