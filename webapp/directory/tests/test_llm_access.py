@@ -3,6 +3,7 @@ commissioner?" from a latitude/longitude, a JSON view of one district, /llms.txt
 and robots.txt. All of it is cacheable so assistants and crawlers don't need to re-fetch."""
 import re
 from datetime import timedelta
+from urllib.robotparser import RobotFileParser
 
 from django.test import SimpleTestCase
 from django.urls import reverse
@@ -231,7 +232,29 @@ class LlmsTxtAndRobotsTests(PageRenderingTestCase):
         self.assertIn('User-agent: *', body)
         self.assertIn('Disallow: /admin/', body)
         self.assertIn('Disallow: /suggest/', body)
-        self.assertNotIn('Disallow: /\n', body)
+        self.assertTrue(self._robots().can_fetch('SomeNewBot', '/districts/2022/1A01/'))
+
+    def _robots(self):
+        parser = RobotFileParser()
+        parser.parse(self.client.get('/robots.txt').content.decode().splitlines())
+        return parser
+
+    def test_robots_txt_turns_away_bulk_crawlers(self):
+        # These made about 1,400 requests a day in Dec 2026's access logs, enough to keep the
+        # scale-to-zero Postgres from ever suspending. None of them send visitors.
+        robots = self._robots()
+        for bot in ['LinkupBot', 'MJ12bot', 'SemrushBot', 'Amazonbot', 'SpiceHarvester',
+                    'meta-webindexer']:
+            with self.subTest(bot=bot):
+                self.assertFalse(robots.can_fetch(bot, '/'))
+                self.assertFalse(robots.can_fetch(bot, '/districts/2022/1A01/'))
+
+    def test_robots_txt_still_admits_search_engines_link_previews_and_assistants(self):
+        robots = self._robots()
+        for bot in ['Googlebot', 'bingbot', 'facebookexternalhit', 'Claude-User', 'ClaudeBot']:
+            with self.subTest(bot=bot):
+                self.assertTrue(robots.can_fetch(bot, '/districts/2022/1A01/'))
+                self.assertFalse(robots.can_fetch(bot, '/admin/'))
 
     def test_home_page_points_non_js_readers_at_llms_txt(self):
         response = self.client.get(reverse('directory:home'))
