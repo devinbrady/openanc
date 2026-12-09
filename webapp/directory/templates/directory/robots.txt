@@ -2,4 +2,14 @@ User-agent: *
 Disallow: /admin/
 Disallow: /suggest/
 
+# Bulk SEO and indexing crawlers that send no visitors. Their requests kept the database from ever
+# idling, so the scale-to-zero Postgres never suspended (access logs, Dec 2026).
+User-agent: LinkupBot
+User-agent: MJ12bot
+User-agent: SemrushBot
+User-agent: Amazonbot
+User-agent: SpiceHarvester
+User-agent: meta-webindexer
+Disallow: /
+
 # Assistants answering "who is my ANC commissioner?": see /llms.txt for a one-request JSON lookup.
